@@ -1,0 +1,714 @@
+\documentclass[11pt,reqno,oneside]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,booktabs,tikz,xcolor}
+\usepackage[letterpaper,textwidth=6.12in,textheight=8.62in,headheight=14pt,headsep=.24in,centering]{geometry}
+\usepackage[expansion=false]{microtype}
+\definecolor{ink}{HTML}{134B70}
+\definecolor{rust}{HTML}{A24825}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Radial tests and interpolation for planar first-passage shapes},pdfauthor={Wentao Li and ChatGPT (OpenAI)}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\nn}[1]{\lVert #1\rVert_\infty}
+\newcommand{\Sph}{\mathcal S}
+\newcommand{\D}{\mathcal D}
+\newcommand{\PiN}{\mathcal P_n}
+\newcommand{\mc}{\mathfrak m}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\setlength{\emergencystretch}{1.3em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\begin{document}
+\title[Radial tests and interpolation for first-passage shapes]{Radial tests and interpolation\\ for planar first-passage shapes}
+\author{Wentao Li}
+\author[ChatGPT (OpenAI)]{ChatGPT (OpenAI)}
+\date{Research draft, December 11, 2026. Second version}
+\begin{abstract}
+We characterize planar i.i.d.\ first-passage shapes by boundedness of a sequence of finite tests on their reciprocal radii. Each test is a minimum of maxima of rational linear forms, each involving at most two radii. The coefficients are computable without the proposed body. The supremum gives the least four-sample moment scale of a realizing law. We also show that laws on $k$ points can vary exactly $2k-1$ inequivalent radii independently over suitable intervals. The construction uses nested oriented percolation cones. With infinitely many levels we obtain a Hilbert cube of shapes and an effective example of a shape which no finitely supported law realizes.
+\end{abstract}
+\maketitle
+
+\section{Which bodies occur?}
+
+Give the unoriented nearest-neighbour edges of $\Z^2$ independent times with common Borel probability law $\nu$ on $[0,\infty)$. Write $T(x,y)$ for the infimum of the total time along finite paths joining $x$ to $y$. For four independent samples set
+\[
+ Y=\min(t_1,t_2,t_3,t_4),\qquad m(\nu)=(\E_\nu Y^2)^{1/2}.
+\]
+Assume $m(\nu)<\infty$ and $\nu(\{0\})<p_c(2)$, where $p_c(2)$ is the bond threshold. The time constant $\mu_\nu$ is then a norm and the limit shape is $B_\nu=\{x:\mu_\nu(x)\le1\}$.
+
+Auffinger, Damron and Hanson~\cite[question (2.12)]{ADH} ask which compact convex sets can occur. Let $K$ be compact and convex with $0$ in its interior. Put
+\[
+ \Sph=\partial[-1,1]^2,\quad V_n=\Sph\cap n^{-1}\Z^2,\quad
+ r_K(v)=\max\{a\ge0:av\in K\},\quad g_K(v)=1/r_K(v).
+\]
+Thus $g_K$ is the gauge of $K$ on the boundary of the coordinate square. No symmetry condition is imposed on the input. The criterion itself forces the symmetries of the lattice.
+
+\begin{theorem}[Radial criterion]\label{main}
+There are explicit finite families $\mathcal F_n$ of finite sets of rational vectors indexed by $V_n$, generated from $n$ alone in Sections~\ref{upper}--\ref{tests}. Every vector has at most two nonzero entries. Define
+\begin{equation}\label{phi}
+ \Phi_n(K)=\min_{F\in\mathcal F_n}\ \max_{z\in F}\ %
+                  \sum_{v\in V_n}\frac{z_v}{r_K(v)} .
+\end{equation}
+Then $K$ occurs as an i.i.d.\ limit shape if and only if
+\begin{equation}\label{test}
+                         \boxed{\ \sup_{n\ge1}\Phi_n(K)<\infty.\ }
+\end{equation}
+Bodies with $0$ outside their interior never occur. More precisely, with $\inf\varnothing=+\infty$,
+\begin{equation}\label{inverse}
+ \lim_{n\to\infty}\Phi_n(K)=\sup_{n\ge1}\Phi_n(K)
+ =\mc(K):=\inf\{m(\nu):B_\nu=K,\ \nu\text{ as above}\}.
+\end{equation}
+When this number is finite, a law attaining it exists.
+\end{theorem}
+
+The test in \eqref{test} uses no unknown law or unknown time constant. For any fixed $c\ge0$, the condition $\Phi_n(K)\le c$ is a finite union of systems of closed linear inequalities on the reciprocal radii. If no realizing law has $m(\nu)\le c$, some finite system of tests rejects that bound. Without a prescribed bound the criterion is infinitary. In particular, it does not by itself decide whether the square occurs \cite[Question 5]{ADH} or prove a regularity description of all boundaries.
+
+\subsection{How many radii can be prescribed?}
+Parametrize the portion of the first quadrant between the diagonal and the horizontal axis by
+\[
+             v(s)=((1+s)/2,(1-s)/2),\qquad 0\le s\le1 .
+\]
+These vectors have $\ell^1$ norm one and represent all directions up to lattice symmetry. We extend $g_K$ homogeneously. For $S=(s_1,\ldots,s_d)$ with distinct entries in $[0,1]$, let $\mathcal R_k(S)$ be the set of vectors $(g_{B_\nu}(v(s_i)))_{i=1}^d$ as $\nu$ ranges over the admissible laws supported on at most $k$ points.
+
+\begin{theorem}[Sharp dimension of the radial data]\label{sharp}
+For every such list and $k\ge1$,
+\[
+                 \dim_{\rm H}\mathcal R_k(S)=\min(d,2k-1).
+\]
+For every $d\le 2k-1$ and $\epsilon>0$ there is a nonempty open box whose every point can be attained both by a law on at most $k$ points and by a law with a $C^\infty$ density, each supported in $[1,1+\epsilon]$. For rational input directions and rational $\epsilon>0$, a box with rational endpoints can be found by a terminating algorithm.
+\end{theorem}
+
+Thus, for example, two possible edge times suffice to vary any three inequivalent radii independently in suitable intervals. In four directions, the data attainable by two-point laws have four-dimensional volume zero. Taking reciprocals gives the same dimension and interior statements for the radii themselves.
+
+\begin{theorem}[Infinite interpolation]\label{infty}
+Let $1\ge s_1>s_2>\cdots$ tend to $s_*\ge0$. For every $\epsilon>0$ there exist closed intervals $I_j\subset(1,1+\epsilon)$ of positive length such that, for every choice $y_j\in I_j$, a single law satisfies
+\[
+          \mu_\nu(v(s_j))=y_j\quad(j\ge1),\qquad
+          \mu_\nu(v(s))=1\ \Longleftrightarrow\ 0\le s\le s_* .
+\]
+The laws may be chosen continuously in the product topology on the data, with support in $[1,1+\epsilon]$. The resulting family of shapes contains a homeomorphic copy of the Hilbert cube.
+\end{theorem}
+
+\begin{theorem}[A shape requiring infinite support]\label{avoid}
+There exists a computable limit shape generated by an i.i.d.\ law on $[1,2]$ concentrated on rational values, for which no finitely supported law on $[0,\infty)$ gives the same shape. The generating law can be approximated effectively in total variation.
+\end{theorem}
+
+For Theorem~\ref{avoid}, computability means that rational polygons approximating the body to any prescribed positive rational Hausdorff tolerance can be produced. Corollary~\ref{separation} also shows that no preassigned finite list of radii can always tell whether a shape has a finite-law realization.
+
+\subsection{Why two bounds are needed}
+Subadditivity bounds the time constant from above using finite paths. A lower bound must rule out a faster route outside every observed window. Our certificate measures the probability of an unusually fast crossing in a finite graph. An arbitrary long path may revisit the same box many times. We discard loops in the sequence of starting boxes, keep the original cost of the remaining pieces and control the gaps by a deterministic allowance. The retained starts are distinct, so a fixed fraction of any collection of bad boxes can be tested independently.
+
+Normalize the laws by $m(\nu)\le1$. At each stage a finite list of rational boxes in direction space covers their gauge samples. Every box contains actual samples, and the worst width goes to zero. The crucial point is uniformity over that entire family, including laws approaching the zero-time percolation threshold and laws with infinite mean edge time. We will also obtain an effective approximation to the family of polar bodies in Hausdorff distance.
+
+\subsection{Earlier results}
+Cox and Durrett~\cite{CD} and Kesten~\cite{K} give the classical shape theorem and positivity criterion. Continuity of the time constant under weak convergence goes back to Cox and Kesten~\cite{CK}. See also Garet, Marchand, Procaccia and Th\'eret~\cite[Theorem 1.2]{GMPT} for uniformity in direction in a more general setting. Consequently compactness of suitable normalized families is already available. The construction below supplies rational upper and lower tests and a computable error bound for approximating the whole family. Corollary~\ref{mod} gives a computable uniform modulus. Bates~\cite[Theorem 2.1]{B} expresses the time constant in a fixed direction by a variational formula with a law-independent constraint set. Our inverse problem requires a single law to work in every direction. H\"aggstr\"om and Meester~\cite{HM} treat stationary ergodic environments. For earlier numerical bounds using a transition matrix see Alm and Parviainen~\cite{AP}.
+
+The geometric construction uses the exact description of the percolation cone due to Durrett and Liggett~\cite{DL} and Marchand~\cite{M}. Damron and Hochman~\cite[Section 3]{DH} moved successively smaller portions of an atom at one to nearby passage times to produce nonpolygonal shapes. They also obtained examples of infinite-order contact at the cone endpoint. We use the same source of flat edges. The new issue is independent prescription of exact radial values. We assign two directions to each jump of a quantile function and use its height and its location as separate variables. For countably many directions we use concavity to control every interaction simultaneously.
+
+\section{Normalization and finite upper bounds}\label{upper}
+
+Allow all laws in $\D=\{\nu:m(\nu)\le1\}$ for the moment, including those with $\nu(\{0\})\ge p_c(2)$. We recall the precise probabilistic input, using the numbering of \cite[Sections 2.1 and 2.3]{ADH} in its arXiv version.
+\begin{enumerate}
+\item For each $z\in\Z^2$,
+\begin{equation}\label{sub}
+ \frac{T(0,jz)}j\longrightarrow\mu_\nu(z)\quad\text{a.s.\ and in }L^1,\qquad
+ \mu_\nu(z)=\inf_{j\ge1}\frac{\E T(0,jz)}{j}.
+\end{equation}
+The extension to $\R^2$ is a seminorm. It is identically zero if $\nu(\{0\})\ge p_c(2)$ and a norm otherwise. See Theorems 2.1, 2.5 and 2.6 and equation (2.4).
+\item In the norm case, the shape theorem \cite[Theorem 2.16]{ADH} implies that for every fixed $C>0$, almost surely
+\begin{equation}\label{shape}
+ \max_{\nn{x}\le CR,\ x\in\Z^2}|T(0,x)-\mu_\nu(x)|=o(R).
+\end{equation}
+Indeed the shape inclusions give arbitrarily small relative error outside a finite set, and the finitely many remaining errors are $o(R)$.
+\end{enumerate}
+
+The set $\D$ is weakly compact. For $s>0$,
+\begin{equation}\label{tight}
+ \nu((s,\infty))^4=\Prob(Y>s)\le s^{-2}.
+\end{equation}
+This proves tightness. Weak convergence of products and lower semicontinuity of the expectation of $Y^2$ give closure.
+
+Let $T_b$ denote passage time restricted to the induced lattice graph on $[-b,b]^2$ with $e_b=4b(2b+1)$ edges. Write $A=2\cdot9^3=1458$. For nonzero $z\in\Z^2$ put $j=\nn{z}$. For $b\ge j+2$ we have
+\begin{equation}\label{L2}
+ \|T_b(0,z)\|_{L^2}\le Aj,\qquad
+ |\mu_\nu(v)-\mu_\nu(w)|\le A\nn{v-w}.
+\end{equation}
+As in \cite[eq.~(2.3)]{ADH}, for one horizontal step use four edge-disjoint routes of lengths $1,3,3,9$ in the two-site enlargement. The first three are the edge and the two unit-square detours. For the fourth, starting at the origin, go left one, up two, right three, down two and left one. If $D$ is the least of their times, independence and a union bound give $\Prob(D>s)\le9^4\Prob(Y>s/9)$. Hence $\|D\|_2\le9^3$. Apply Minkowski along a coordinate path of at most $2j$ steps. The second estimate follows by \eqref{sub} and subadditivity. In particular $\mu_\nu\le A$ on $\Sph$.
+
+\subsection{Rational rows}
+For $n\ge1$ list every probability vector $\pi$ on
+\[
+ \{i/n:0\le i\le n^5\}
+\]
+whose entries are multiples of $1/n^8$ and whose four-sample moment obeys $m(\pi)^2\le1$. Call this finite list $\PiN$. The moment test is rational by summing over four samples. Each row is itself a law in $\D$.
+
+\begin{lemma}[One-sided discretization]\label{round}
+For each $\nu\in\D$ there is a row $\pi\in\PiN$ and a coupling $X\sim\nu$, $X'\sim\pi$ such that
+\begin{equation}\label{couple}
+ X'\le X,\qquad \Prob(X-X'>1/n)\le 2/n^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Round $X$ down to the mesh $1/n$ and cap at $n^4$. The probability above the cap is at most $n^{-2}$ by \eqref{tight}. Round each cumulative probability upwards to the next multiple of $1/n^8$, allowing equality. Using a common uniform variable in the generalized inverses gives $X'\le X$. The second operation can change the sampled grid point only on the union of at most $n^5$ intervals of length at most $n^{-8}$. The four-sample moment cannot increase.
+\end{proof}
+
+\subsection{The upper entries}
+For $v\in\Sph$ set $U_{n,\pi}(v)$ equal to the minimum of $A$ and the numbers
+\begin{equation}\label{U}
+ \frac{\E_\pi T_b(0,z)}j+\frac{(1+2A)e_b}{n}
+       +A\nn{v-z/j},\qquad
+ z\in\Z^2,\quad 1\le j=\nn z\le b-2,\quad b\le n.
+\end{equation}
+The indices $b$ are positive integers. The expectation is a finite rational sum of shortest-path costs under products of the row probabilities. The default $A$ also covers an empty list.
+
+For a coupled law in Lemma~\ref{round}, couple all edges independently. Except on an event of probability at most $2e_b/n^2$, a simple minimizing path for the row costs at most $e_b/n$ extra for the original weights. On the exceptional event bound the difference by $T_b$ for the original weights. Cauchy--Schwarz and \eqref{L2} bound its expected contribution by $Aj\sqrt{2e_b}/n$. Dividing by $j$ and using \eqref{sub} gives
+\begin{equation}\label{sand0}
+          \mu_\pi(v)\le\mu_\nu(v)\le U_{n,\pi}(v).
+\end{equation}
+These inequalities also hold with $\nu=\pi$.
+
+\section{A finite certificate for a global lower bound}\label{block}
+Fix a rational vector $q$ with $a=\|q\|_1\le A$, a positive rational $\delta$, and positive integers $H,l$ with $H\ge4a/\delta$. Write
+\begin{equation}\label{scale}
+ R=Hl,\qquad D=(2H+3)^2,\qquad
+ \theta=\frac{\delta}{2(a+\delta)},\qquad
+ \beta=(4D)^{-\lceil D/\theta\rceil}.
+\end{equation}
+Partition $\Z^2$ into cells $C_i=li+\{0,\ldots,l-1\}^2$, $i\in\Z^2$. Enlarge each by $R$ lattice steps in the sup norm to $C_i^+$. A cell is \emph{bad} if there are vertices $x\in C_i$, $y$ with $\nn{y-x}=R$, and a path from $x$ to $y$ inside $C_i^+$ of time at most
+\begin{equation}\label{bad}
+                         q\cdot(y-x)+\delta R .
+\end{equation}
+The event depends on finitely many edges and is closed in their weights. Indeed one can restrict to simple paths, a finite list.
+
+\begin{lemma}[Lower certificate]\label{cert}
+If $\nu\in\D$ and $\Prob_\nu(C_0\text{ is bad})<\beta$, then $q\cdot v\le\mu_\nu(v)$ for every $v\in\R^2$.
+\end{lemma}
+\begin{proof}
+Consider sequences $i_0=0,i_1,\ldots,i_k$ of distinct cells with successive indices at sup distance at most $H+1$. There are at most $D^k$ sequences. Color cells by their indices modulo $2H+3$ in both coordinates. Within one color the enlarged boxes of distinct cells are disjoint, so their bad events are independent. If at least $\theta k$ of the first $k$ cells are bad, some color has at least $\theta k/D$ bad cells. Taking a union over subsets of the first $k$ positions all of one color bounds the probability for a fixed sequence by $2^k\beta^{\theta k/D}$. Summing over the sequences gives at most $2^{-k}$ by \eqref{scale}. Almost surely, by Borel--Cantelli, every sufficiently long such sequence has fewer than $\theta k$ bad starts.
+
+To apply this estimate to any path from $0$ to $z$, mark $x_0=0$ and then the first subsequent vertex at sup distance $R$ from the preceding mark. Continue up to the last mark $x_J$. The endpoint is at distance less than $R$ from $x_J$. Write $c_j$ for the cell index of $x_j$. The indices may repeat. Define
+\[
+ j_0=\max\{j:c_j=c_0\},\qquad
+ j_{b+1}=\max\{j:c_j=c_{j_b+1}\}\quad(j_b<J).
+\]
+Stop when $j_k=J$. The cells $i_b=c_{j_b}$ are distinct by the last-visit rule. They satisfy the step bound because $x_{j_b+1}$ and $x_{j_{b+1}}$ are in the same cell. For each $b<k$ retain the original path segment from $x_{j_b}$ to $x_{j_b+1}$, of displacement $d_b$. These segments have disjoint time indices and the discarded portions have nonnegative cost. In particular,
+\begin{equation}\label{gap}
+             \left\|z-\sum_{b<k}d_b\right\|_\infty\le(k+1)l+R .
+\end{equation}
+There is one initial gap in the origin cell, $k$ within-cell joins and a final remainder. Since $\nn{d_b}=R$, $k$ tends to infinity uniformly over paths as $\nn z$ tends to infinity.
+
+Each retained segment stays within the enlarged starting cell. At a good start it costs at least $q\cdot d_b+\delta R$. At a bad start replacing this estimate by zero loses at most $(a+\delta)R$. Thus almost surely for all sufficiently distant $z$, every path costs at least
+\begin{align*}
+ q\cdot z-a((k+1)l+R)+kR\big(\delta-\theta(a+\delta)\big)
+ &\ge q\cdot z-a(l+R).
+\end{align*}
+Here $a/H\le\delta/4$. Take infima, use \eqref{sub} along every lattice ray and extend by continuity.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1.32cm,y=1cm,>=stealth]
+\foreach \x/\lab in {0/A,1/B,2/C,3/B,4/D,5/E,6/D,7/F}{
+ \node[draw=ink!65,rectangle,rounded corners=2pt,minimum width=.63cm,minimum height=.59cm] (c\x) at (\x,0) {$\lab$};
+ \node[below,font=\scriptsize] at (\x,-.33) {$x_{\x}$};}
+\foreach \i/\j in {1/2,2/3,4/5,5/6}{\draw[->,gray!80] (c\i)--(c\j);}
+\foreach \i/\j in {0/1,3/4,6/7}{\draw[->,very thick,ink] (c\i)--(c\j);}
+\foreach \i/\j in {1/3,4/6}{\draw[->,thick,dashed,rust] (c\i.north) to[bend left=32] node[pos=.5,above,font=\small] {same cell} (c\j.north);}
+\end{tikzpicture}
+\caption{Cell labels along a sequence of marks. The retained segments start at marks $0,3,6$. Each dashed join changes the displacement by at most $l$ in sup norm, regardless of the length of the discarded excursion. No connecting path of small passage time is assumed.}
+\label{fig}
+\end{figure}
+
+\subsection{The lower entries}
+At stage $n$ use the following finite list of parameters in \eqref{scale}:
+\begin{itemize}
+\item both coordinates of $q$ are rationals with reduced denominators at most $n$, with $\|q\|_1\le A$,
+\item $\delta=1/j$ for $1\le j\le n$, and $H,l$ are positive integers with $H\ge4a/\delta$ and $Hl\le n$.
+\end{itemize}
+Keep $q$ for row $\pi$ if any listed choice certifies it by Lemma~\ref{cert}. Also keep $0$ unconditionally. Define
+\begin{equation}\label{L}
+ P_{n,\pi}=\operatorname{conv}\{q:\ q\text{ kept for }\pi\},\qquad
+ L_{n,\pi}(v)=\max_{q\in P_{n,\pi}}q\cdot v .
+\end{equation}
+The probability comparison for a row is rational. It suffices to enumerate assignments of row values to the edges of the enlarged cell and sum the product probabilities of those satisfying \eqref{bad}. Then
+\begin{equation}\label{bracket}
+ L_{n,\pi}\le\mu_\pi\le\mu_\nu\le U_{n,\pi}\quad\text{on }\Sph
+\end{equation}
+for a row coupled as in Lemma~\ref{round}, as well as for $\nu=\pi$.
+
+\begin{lemma}[Interior lower bounds]\label{interior}
+Suppose $\nu\in\D$ has a nonzero time constant, and $q,\delta$ as above satisfy
+\begin{equation}\label{slack}
+ \mu_\nu(u)\ge q\cdot u+4\delta\nn u\qquad(u\in\R^2).
+\end{equation}
+Some fixed choice of $H,l$ certifies $q$ simultaneously for all laws in $\D$ sufficiently close to $\nu$ in the weak topology.
+\end{lemma}
+\begin{proof}
+Choose $H\ge4A/\delta$ and send $l\to\infty$ with $R=Hl$. For $x\in C_0$ and $\nn{y-x}=R$, both $x$ and $y$ are within $2R$ of the origin. By \eqref{shape}, almost surely uniformly over such pairs,
+\begin{align*}
+ T(x,y)&\ge T(0,y)-T(0,x)\ge\mu_\nu(y)-\mu_\nu(x)-o(R)\\
+       &\ge q\cdot(y-x)+4\delta R-2Al-o(R).
+\end{align*}
+Eventually the last line exceeds \eqref{bad}. Restricting paths to a box can only increase the left side. The bad probability therefore tends to zero. The number $\beta$ is fixed once $H,q,\delta$ are fixed. Choose $l$ with probability strictly below $\beta$. Since the event is closed on a finite product, the Portmanteau theorem preserves this strict upper bound on a weak neighborhood.
+\end{proof}
+
+\section{Uniform approximation over the entire normalized class}\label{uniform}
+
+Define the nonnegative rational number
+\begin{equation}\label{error}
+ \eta_n=\frac{2A}{n}+
+ \max_{\pi\in\PiN,\ v\in V_n}\big(U_{n,\pi}(v)-L_{n,\pi}(v)\big).
+\end{equation}
+Both functions are $A$-Lipschitz for the sup norm by construction, and $V_n$ is a $1/n$-net in $\Sph$. Hence their gap anywhere on $\Sph$ is at most $\eta_n$.
+
+\begin{theorem}[Uniform gap]\label{uniformth}
+The rational numbers $\eta_n$ tend to zero. Given $\epsilon>0$ rational, computing successive levels until $\eta_n<\epsilon$ is a terminating algorithm.
+\end{theorem}
+\begin{proof}
+Take any sequence of levels tending to infinity, any row at each level, and any $v_n\in\Sph$. Pass to a subsequence with $\pi_n\Rightarrow\nu\in\D$ and $v_n\to v\in\Sph$. We show
+\begin{equation}\label{semi}
+ \limsup_n U_{n,\pi_n}(v_n)\le\mu_\nu(v)
+     \le\liminf_n L_{n,\pi_n}(v_n).
+\end{equation}
+
+\emph{Upper bounds.} Fix a nonzero lattice point $z$ and $b\ge\nn z+2$. The finite-graph minimum is continuous in its edge weights. Weak product convergence and the common second-moment bound in \eqref{L2} give convergence of its expectations. In \eqref{U} the error for this fixed graph tends to zero. Let $b\to\infty$. The passage times decrease to $T(0,z)$ since every finite path lies in a finite box, and the first box provides an integrable majorant. For $u$ a rational direction in $\Sph$ take $z$ successively along the lattice ray through $u$ and use \eqref{sub}. This gives $\limsup U_{n,\pi_n}(v_n)\le\mu_\nu(u)+A\nn{v-u}$. Now let $u\to v$.
+
+\emph{Lower bounds.} If $\mu_\nu$ vanishes, the zero vector suffices. Otherwise take a linear functional $q_0$ supporting the norm at $v$, so $q_0\cdot v=\mu_\nu(v)$ and $q_0\cdot u\le\mu_\nu(u)$ for all $u$. In particular $\|q_0\|_1\le A$. The minimum of $\mu_\nu$ on $\Sph$ is positive. Shrinking $q_0$ by a factor just below one and approximating by a rational vector therefore gives \eqref{slack} for some $\delta=1/j$, with $q\cdot v$ arbitrarily close to $\mu_\nu(v)$. Lemma~\ref{interior} supplies a fixed finite certificate. It is among the tests at all sufficiently large levels and succeeds for $\pi_n$. Thus $\liminf L_{n,\pi_n}(v_n)\ge q\cdot v$. This proves \eqref{semi}.
+
+The reverse ordering $L\le U$ holds at each level. If the maximum in \eqref{error} failed to tend to zero, the same argument applied to maximizing pairs along a subsequence would contradict \eqref{semi}.
+\end{proof}
+
+The proof also shows that $\nu\mapsto\mu_\nu|_{\Sph}$ is continuous on $\D$. Indeed for any weakly convergent sequence in $\D$ one can use the same fixed finite upper and lower tests, with no rounding, and apply \eqref{sub} and Lemma~\ref{interior}. Equivalently, couple the $n$th law to its row by Lemma~\ref{round}. These rows have the same weak limit by \eqref{couple}. Equation~\eqref{bracket} and the proof of \eqref{semi} give uniform convergence in direction.
+
+\subsection{An approximation with a geometric error bound}
+For a seminorm $g$ let $P(g)=\{q:q\cdot x\le g(x)\ \forall x\}$. Its support function is $g$. When $g=\mu_\nu$ is a norm, $P(g)=B_\nu^\circ$ is the polar of the limit shape. When $g=0$, $P(g)=\{0\}$. Use Hausdorff distance $d_1$ measured with the $\ell^1$ norm. For convex compact sets this is the uniform distance of support functions on $\Sph$, by the separating hyperplane theorem. By \eqref{bracket}, every $P(\mu_\nu)$ with $\nu\in\D$ contains a listed $P_{n,\pi}$ at distance at most $\eta_n$, and every listed polygon, possibly degenerate, is within $\eta_n$ of $P(\mu_\pi)$.
+
+For example, let $c>0$ and let $\mathcal K_c$ be the family of all polars at moment at most $c$, with $\{0\}$ adjoined. Scaling the times by $c$ scales the time constant by $c$. For an input body $K$ with $0$ in its interior,
+\begin{equation}\label{distance}
+ \left|\inf_{P\in\mathcal K_c}d_1(K^\circ,P)
+       -\min_{\pi\in\PiN} d_1(K^\circ,cP_{n,\pi})\right|\le c\eta_n.
+\end{equation}
+For a rational polygon $K$ and rational $c$ the finite minimum is rational and can be evaluated by comparing piecewise-linear functions on the four sides of $\Sph$. This gives upper and lower estimates on the distance, including for a body outside the class.
+
+\begin{corollary}[One box size for all laws]\label{finitebox}
+For $\nu\in\D$, $x\in\Z^2\setminus\{0\}$ and $J=\nn x$, at every $n\ge1$,
+\begin{equation}\label{boxerror}
+ 0\le\frac{\E_\nu T_{J+n+2}(0,x)-\mu_\nu(x)}{J}
+       \le\eta_n+\frac{An}{J}.
+\end{equation}
+Thus a single computable $J_0(\epsilon)$ works for all directions, all $J\ge J_0(\epsilon)$ and every law in the normalized class, without a lower bound on the distance from the critical probability.
+\end{corollary}
+\begin{proof}
+The lower bound follows from \eqref{sub}. Put $v=x/J$ and take a coupled row. If $U_{n,\pi}(v)=A$, use \eqref{L2}. Otherwise take an attaining pair $b,z$ in \eqref{U} and put $j=\nn z$. Concatenate $\lfloor J/j\rfloor$ translates of an optimal path in the box of radius $b$ from $0$ to $z$. Join the resulting endpoint to $x$ by the coordinate detours used in \eqref{L2}. All translated boxes and detours are in the claimed window. The final displacement has sup norm at most $J\nn{v-z/j}+j$. By linearity of expectation the expected time divided by $J$ is at most
+\[
+ \E_\nu T_b(0,z)/j + A\nn{v-z/j}+Aj/J
+ \le U_{n,\pi}(v)+An/J .
+\]
+Overlap between translated boxes does not affect this bound. Use \eqref{bracket} and \eqref{error} in either case. To get error below $\epsilon$, find $n$ with $\eta_n<\epsilon/2$ and take $J_0>2An/\epsilon$.
+\end{proof}
+
+\begin{corollary}[An effective modulus for changes of law]\label{mod}
+Suppose $\nu,\lambda\in\D$ admit a coupling $(X,Y')$ with $\Prob(|X-Y'|>t)\le t$, $t>0$. For every $n\ge1$,
+\begin{equation}\label{modbound}
+       \sup_{v\in\Sph}|\mu_\lambda(v)-\mu_\nu(v)|
+          \le\eta_n+e_n t+A\sqrt{e_n t}.
+\end{equation}
+In particular, a sufficient rational coupling tolerance can be computed from any prescribed positive rational error.
+\end{corollary}
+\begin{proof}
+Choose the row $\pi$ for $\nu$ in Lemma~\ref{round}. If a pair $b,z$ attains the upper entry at $v$, the proof of \eqref{sand0} gives
+\[
+       \E_\nu T_b(0,z)/j+A\nn{v-z/j}\le U_{n,\pi}(v).
+\]
+Copy the given coupling independently on the box edges. Except with probability at most $e_b t$, a simple minimizing path for $\nu$ costs at most $e_b t$ extra under $\lambda$. On the exception use \eqref{L2} for $\lambda$ and Cauchy--Schwarz. Thus
+\[
+ \mu_\lambda(v)\le U_{n,\pi}(v)+e_n t+A\sqrt{e_n t}.
+\]
+This also holds when the default $A$ attains the minimum. Apply \eqref{bracket} and \eqref{error}, then exchange the laws. To obtain error at most $\epsilon$, take $\eta_n<\epsilon/2$ and $t\le e_n^{-1}\min(\epsilon/4,(\epsilon/(4A))^2)$.
+\end{proof}
+
+\section{Eliminating the law and the scale}\label{tests}
+
+For each row at level $n$, abbreviate $L_v=L_{n,\pi}(v)$ and $U_v=U_{n,\pi}(v)$ for $v\in V_n$. Form the compact rational polytope
+\begin{equation}\label{dual}
+ \left\{(a,b)\ge0:
+  \sum_v(a_v+b_v)\le n,\quad
+  \sum_v (U_va_v-L_vb_v)\le1\right\}.
+\end{equation}
+Record the vectors $a-b$ at all its vertices as a set $F_{n,\pi}$. The family $\mathcal F_n$ of Theorem~\ref{main} consists of these sets over all rows. Every vertex has at most two positive coordinates among $a,b$ combined: otherwise a nonzero perturbation preserving the two displayed sums is possible in both directions. Hence the coefficients in \eqref{phi} are obtained simply by intersecting lines on coordinate planes, together with the origin and the one-coordinate vertices. This finishes the finite prescription. The lists can be generated before $K$ is specified.
+
+\begin{lemma}[Meaning of a test]\label{LP}
+For real numbers $g_v$, the maximum of $\sum_v z_v g_v$ over $z\in F_{n,\pi}$ is
+\begin{equation}\label{primal}
+ \min_{c\ge0}\left(c+n\max_{v\in V_n}\operatorname{dist}
+                              (g_v,[cL_v,cU_v])\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Minimize $c+ns$ over $c,s\ge0$ with $cU_v+s\ge g_v$ and $-cL_v+s\ge-g_v$ for each $v$. This program is feasible and bounded below. Its dual has constraints \eqref{dual} and objective $\sum_v(a_v-b_v)g_v$. The result follows by finite linear programming duality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+A limit shape in the specified class is a norm ball, so contains $0$ in its interior. If $B_\nu=K$, put $c=m(\nu)>0$. Divide the times by $c$ and choose a row at each level by Lemma~\ref{round}. By \eqref{bracket} the corresponding intervals $[cL_v,cU_v]$ contain $g_K(v)$ simultaneously. Thus $\Phi_n(K)\le c$ for every $n$, and
+\begin{equation}\label{necessary}
+                  \sup_n\Phi_n(K)\le\mc(K).
+\end{equation}
+
+Conversely, suppose $r=\liminf_n\Phi_n(K)<\infty$. Along a subsequence tending to this lower limit take minimizing rows $\pi_n$ and minimizing $c_n$ in \eqref{primal}. We have $0\le c_n\le\Phi_n(K)$ and
+\begin{equation}\label{approach}
+ \max_{v\in V_n}|g_K(v)-c_n\mu_{\pi_n}(v)|
+      \le \Phi_n(K)/n+c_n\eta_n .
+\end{equation}
+Indeed $\mu_{\pi_n}(v)$ lies in the unscaled interval. After a further subsequence $c_n\to c\le r$ and $\pi_n\Rightarrow\pi\in\D$. Theorem~\ref{uniformth}, continuity of the row norms, continuity of $g_K$ and the vanishing mesh of $V_n$ give
+\[
+                         g_K(v)=c\mu_\pi(v)\quad(v\in\Sph).
+\]
+Here $c>0$ and $\mu_\pi$ is nonzero because $g_K$ is strictly positive. Thus $\pi(\{0\})<p_c(2)$. Multiplying a sample of $\pi$ by $c$ produces a single law realizing $K$, of moment at most $c$. We conclude
+\[
+ \mc(K)\le c\le\liminf_n\Phi_n(K)\le\sup_n\Phi_n(K)\le\mc(K).
+\]
+This proves attainment and \eqref{inverse}. If the lower limit is infinite the same conclusion about the values follows from \eqref{necessary}.
+\end{proof}
+
+\subsection{Selecting a realizing law}
+One may specify a realizing law without leaving a subsequence choice to the reader. For a body passing \eqref{test}, at each level choose the lexicographically first minimizing row in the probability-vector order and its smallest minimizing scale in \eqref{primal}. Let $\lambda_n$ be this row scaled by $c_n$. The moment bounds give tightness and the proof of Theorem~\ref{main} shows that every weak cluster point realizes $K$ with moment $\mc(K)$.
+
+Map $t$ to $t/(1+t)$ and form the sequence of moments of orders $1,2,\ldots$ of each resulting law on $[0,1]$. At step $j$, partition the first $j$ coordinates into dyadic boxes of side $2^{-j}$, half open except at the right boundary of $[0,1]$. Among the indices retained at the previous step keep those in the first box containing infinitely many of them. Choose the least remaining index greater than the previous chosen index. Each moment converges along this subsequence. Tightness of $\lambda_n$ on $[0,\infty)$ precludes escape to the compactification point. Polynomial density on $[0,1]$ implies uniqueness of the resulting weak limit. This selection uses an infinite-occurrence condition. It provides no general finite stopping time for recovery of the law.
+
+\section{The dimension of finite radial observations}\label{dim}
+
+Write $\mu_X$ for the norm obtained by taking independent copies of a random variable $X$ on the edges. For coupled $X,Y$, use independent copies of the pair. Each path cost is linear in the weights. Taking infima and then lattice limits shows that $\mu_X(v)$ is monotone in $X$ and concave in the coupled weights. These assertions extend to every real direction by continuity.
+
+\subsection{The upper bound}
+A parameter count alone is insufficient, since a continuous map can increase dimension. We use the following quantitative observation.
+
+\begin{lemma}\label{lip}
+On laws with $k$ labeled atoms of sizes $x_i\in[0,M]$ and probabilities $p_i\ge b>0$, suppose the mass below $a>0$ is at most $\rho<p_c(2)$. On this set the map to $\mu|_{\Sph}$ is Lipschitz in the atom locations and probabilities, with a constant depending only on $M,b,a,\rho$.
+\end{lemma}
+\begin{proof}
+All these laws dominate the law giving zero with probability $\rho$ and $a$ otherwise (we may take $a\le M$). By Kesten~\cite[Proposition 5.8]{K} there exist $c,C>0$ such that the probability that there exists a simple path from zero of length at least $m$ and time below $cm$ is at most $C e^{-m/C}$. This bound transfers simultaneously by stochastic domination.
+
+For $z\ne0$ let $J=\nn z$. Use a fixed tie rule to select a minimum-time simple path to $z$ in $[-B,B]^2$ for $B\ge J$. The coordinate path costs at most $2MJ$. The preceding tail bound for $m>2MJ/c$ shows that the selected length has expectation at most $C'J$, uniformly in $B$.
+
+Couple two label distributions $p,p'$ maximally and independently on each edge. Given the entire first labeling, the probability of a change at an edge labeled $i$ is $(p_i-p'_i)_+/p_i\le\|p-p'\|_1/b$. Travel the first selected path in the second environment. Its conditional expected extra cost per step is at most
+\[
+                    \max_i|x_i-x'_i|+M\|p-p'\|_1/b .
+\]
+Here selection uses only the first labels. Exchange the two environments, send $B$ to infinity by bounded convergence and apply \eqref{sub} along multiples of $z$. Divide by $J$ and use density of lattice directions.
+\end{proof}
+
+For each admissible finite law the hypotheses hold for some positive rational $a,b$, integer $M$ and rational $\rho<p_c(2)$. The parameters for $k$ atoms have $k$ locations and $k-1$ free probabilities. By Lemma~\ref{lip}, countable stability of Hausdorff dimension and its monotonicity under Lipschitz maps, the dimension of every $d$-coordinate image is at most $\min(d,2k-1)$. Fewer atoms are covered by the same argument.
+
+\subsection{The percolation cone}
+Write $\vec p_c$ for the oriented bond threshold. We use the flat-edge theorem of Durrett--Liggett and Marchand~\cite{DL,M}, in the form of \cite[Theorem 2.2]{DH}. For $\vec p_c<p<1$ there is $w(p)\in(0,1)$ such that for every bounded $X\ge1$ with $\Prob(X=1)=p$,
+\begin{equation}\label{cone}
+                 \mu_X(v(s))=1\quad\Longleftrightarrow\quad 0\le s\le w(p).
+\end{equation}
+The width $w$ is continuous and strictly increasing from $0$ to $1$ as $p$ runs from $\vec p_c$ to $1$. This is the right-edge speed of oriented percolation in coordinates $(t,x)=(x_1+x_2,x_1-x_2)$, see Durrett~\cite{D} and \cite[Sections 2--3]{DH}. At criticality only $s=0$ gives equality. The limit at $\vec p_c$ also follows by continuity of the time constant for the two-point laws on $\{1,2\}$ and this critical assertion.
+
+For clarity, the upper endpoint follows by an elementary comparison. Fix $m\ge3$ and embed the oriented square lattice using step vectors $(m,0)$ and $(m-1,1)$. Replace each step by a fixed monotone path of length $m$. Every fine edge is used at most $D_m<\infty$ times since possible coarse starts lie within distance $m$. Give each use an independent Bernoulli flag with success probability $r$ where $r^m>\vec p_c$. Declare the fine edge open if any of its flags succeeds, adding unused independent flags up to $D_m$ per edge. Fine edges are i.i.d.\ with parameter $p=1-(1-r)^{D_m}<1$. Coarse edges whose entire path succeeds are independent with parameter $r^m$. With positive probability an infinite open path from zero then has $x/t\ge1-2/m$ at each coarse endpoint. Along a subsequence of these endpoints the directions converge. The shape theorem for the fine weights $1,2$ gives contact there, so $w(p)\ge1-2/m$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1.05cm,y=.72cm,>=stealth]
+\draw[->,gray!85] (0,0)--(11,0) node[right] {$s$};
+\draw[ultra thick,ink] (0,1.8)--(3.1,1.8);
+\draw[ultra thick,rust] (0,.9)--(7.2,.9);
+\foreach \x/\tag in {1.3/{s_{2i+1}},5.1/{s_{2i}},9.4/{s_{2i-1}}}{
+ \draw[gray!80,dashed] (\x,0)--(\x,2.32);
+ \node[below] at (\x,0) {$\tag$};}
+\foreach \x/\y/\clr in {1.3/1.8/ink,1.3/.9/rust,5.1/.9/rust}{
+ \fill[\clr] (\x,\y) circle(2.4pt);}
+\foreach \x/\y/\clr in {5.1/1.8/ink,9.4/1.8/ink,9.4/.9/rust}{
+ \draw[fill=white,\clr] (\x,\y) circle(2.4pt);}
+\draw[ink] (3.1,1.64)--(3.1,1.96) node[above] {$w(P_i)$};
+\draw[rust] (7.2,.74)--(7.2,1.06) node[above] {$w(Q_i)$};
+\node[left,ink] at (0,1.8) {$P_i$};
+\node[left,rust] at (0,.9) {$Q_i$};
+\node[below] at (0,0) {$0$};
+\end{tikzpicture}
+\caption{Contact with the unit diamond for the prefix ending at jump $i$, with $h=0$. The middle sample switches from outside the contact interval (open circle) to inside (filled circle). The right sample stays outside and can detect the height of the jump. Subsequent jumps have a smaller total effect than the strict margins in \eqref{faces}.}
+\label{drawcone}
+\end{figure}
+\subsection{Two coordinates from one jump}
+It suffices to prove the open box assertion for $d=2k-1$. A shorter list can be enlarged and then projected. For a longer list use a sublist of length $2k-1$ to obtain the lower dimension bound. Sort the entries as $s_1>\dots>s_{2k-1}$. Choose for $1\le i<k$ intervals $[P_i,Q_i]$ with
+\begin{equation}\label{interleave}
+ s_{2i-1}> w(Q_i)>s_{2i}> w(P_i)>s_{2i+1}.
+\end{equation}
+In particular $P_i>Q_{i+1}$ whenever both occur. With $U$ uniform on $[0,1]$, consider
+\begin{equation}\label{layers}
+        X=1+h+\sum_{i=1}^{k-1} t_i{\bf1}_{\{U>p_i\}},
+ \qquad p_i\in[P_i,Q_i],\quad t_i\in[l_i,u_i],\quad h\in[0,H].
+\end{equation}
+This gives at most $k$ values. Choose $0<l_i<u_i<1$ and $H>0$ so small that $H+\sum u_i<\epsilon/2$. Write $f_j=\mu_X(v(s_j))-1$. Let
+\[
+ c_i=\mu_{1+{\bf1}_{\{U>Q_i\}}}(v(s_{2i-1}))-1,\qquad
+ d_i=\mu_{1+{\bf1}_{\{U>P_i\}}}(v(s_{2i}))-1 .
+\]
+Figure~\ref{drawcone} illustrates the two roles of the jump. Both constants are positive by \eqref{cone}. Put $E_i=H+\sum_{r>i}u_r$. For the whole parameter rectangle the face bounds are
+\begin{equation}\label{faces}
+\begin{array}{ll}
+ t_i=l_i:\ f_{2i-1}\le l_i+E_i, & t_i=u_i:\ f_{2i-1}\ge c_i u_i,\\
+ p_i=Q_i:\ f_{2i}\le E_i,       & p_i=P_i:\ f_{2i}\ge d_i l_i .
+\end{array}
+\end{equation}
+Indeed, all earlier jumps alone give contact at both directions by \eqref{interleave}. For $p_i=Q_i$ the prefix including jump $i$ still gives contact at $s_{2i}$. Adding weights bounded by $a$ to a prefix $Z\ge1$ raises it to at most $(1+a)Z$, giving the two upper bounds. For the lower bounds keep only the indicated jump and use monotonicity and concavity between jump heights zero and one. Finally $f_{2k-1}=h$ since dividing by $1+h$ gives contact in the last direction. This also covers $k=1$.
+
+Choose the parameters in increasing order of $i$. After choosing $u_i$, take $l_i<c_i u_i/4$ and reserve for all subsequent heights and $H$ a total less than $\min(c_i u_i/4,d_i l_i/2)$. Every reservation is positive, so this requires only finitely many strict choices. Each left bound in \eqref{faces} is now strictly smaller than the corresponding right bound. Take closed nondegenerate target intervals strictly between each pair of bounds and one strictly inside $(0,H)$ for $f_{2k-1}$.
+
+For every target in their product, subtract the target from the vector $f$. It is continuous by weak continuity of the time constants. Each component has opposite strict signs on the two corresponding faces, using the reversed parameter $-p_i$ for even components. The Poincar\'e--Miranda theorem gives a common zero. Equivalently, subtract the residual vector from the parameter vector in these coordinates and project coordinatewise back onto the rectangle. Brouwer's fixed point theorem applies, and the signs exclude boundary fixed points.
+
+All signs persist upon adding to $X$ an independent variable with a smooth density compactly supported in $(0,\sigma)$ for sufficiently small $\sigma>0$. Indeed $X\le X+\text{noise}\le (1+\sigma)X$ uniformly. Keep $\sigma<\epsilon/2$ and repeat the fixed point argument on the same target box.
+
+\subsection{Finding a box without an oracle for the cone}
+When the directions and $\epsilon$ are rational, enumerate rational rectangles of the form \eqref{layers} with the indicated ordered disjoint probability intervals, height constraints and rational target boxes. Test strict face inequalities directly on the actual outputs. Every component is increasing in the weak sense in all $t_i,h,-p_i$, so just two vertices per face suffice. To approximate a rational law in a rational direction, divide the times by a positive integer making them at most one. Take levels divisible by all time and probability denominators, large enough for the cap. That law itself is a row, and \eqref{bracket} and Theorem~\ref{uniformth} give rational bounds with gap tending to zero. Rescale by homogeneity. Interleave the searches with increasing precision. The strict signs above persist under small perturbations, so one candidate must pass. This proves all assertions of Theorem~\ref{sharp}.
+
+\begin{corollary}\label{nonid}
+For any finite list of directions, two distinct shapes can agree in all the listed radii while both are generated by laws with smooth densities supported in $[1,1+\epsilon]$. Moreover no nonzero polynomial vanishes on all the radial data in any fixed list of inequivalent directions for these smooth laws.
+\end{corollary}
+\begin{proof}
+Append one inequivalent direction, fix the original coordinates in the open box and vary the new coordinate. For the second assertion a polynomial vanishing on an open box is zero.
+\end{proof}
+
+\section{Prescribing countably many radii}\label{count}
+A separate choice of all target values requires control of the infinitely many interactions. We give the details because merely constructing infinitely many distinct extreme points gives no such control.
+
+\subsection{A version allowing an initial law}
+Let $X_0=X_0(U)$ be the increasing quantile of a law on $[1,2]$ with mass $p_0>\vec p_c$ at one. Set $w(1)=1$. Allow the prescribed sequence in Theorem~\ref{infty} whenever $s_1\le w(p_0)$. Choose
+\[
+           s_{i+1}<w(p_i)<s_i,\qquad i\ge1 .
+\]
+Then $p_0>p_1>\cdots$ and $p_i\downarrow p_*$ with $w(p_*)=s_*$, setting $w(\vec p_c)=0$. Work with
+\begin{equation}\label{family}
+ X(b)=X_0(U)+\sum_{i\ge1}\tau_i b_i{\bf1}_{\{p_i<U\le p_0\}},
+ \qquad b\in[1/2,3]^{\mathbb N},
+\end{equation}
+where $3\sum_i\tau_i<\min(1,\epsilon)$ and all $\tau_i>0$. Only part of the mass at one changes. The common minimum atom has mass $p_*$. Theorem~\ref{infty} uses $X_0=1$. The general version will be useful in Section~\ref{escape}.
+
+\subsection{The response of one direction}
+Write $F_j(a,t)$ for the excess $\mu(v(s_j))-1$ when the first $j-1$ heights are $a=(a_1,\ldots,a_{j-1})>0$, the $j$th is $t\ge0$, and later ones vanish. No ordering of the resulting edge values is needed. The function is jointly concave and nondecreasing, and
+\[
+              F_j(a,0)=0,\qquad 0<F_j(a,t)\le t\quad(t>0).
+\]
+Indeed the minimum atom changes from $p_{j-1}$ to $p_j$, and adding $t$ to weights bounded below by one multiplies them by at most $1+t$.
+
+\begin{lemma}\label{response}
+There is a number $D_j\in(0,1]$ independent of $a$ such that $F_j(a,t)/t\to D_j$ as $t\downarrow0$, uniformly on every compact positive rectangle of preceding heights.
+\end{lemma}
+\begin{proof}
+Concavity in $t$ gives a limit between $F_j(a,1)>0$ and one. Given two positive prefixes $a,a'$, choose $0<\theta<1$ with $a''=(a-\theta a')/(1-\theta)>0$. Then
+\[
+              F_j(a,t)\ge\theta F_j(a',t/\theta)+(1-\theta)F_j(a'',0).
+\]
+After division by $t$ the limit for $a$ is at least that for $a'$. Exchange them. Monotonicity sandwiches the ratios on a rectangle between those at its two extreme corners. For $j=1$ the prefix is empty.
+\end{proof}
+
+\subsection{A simultaneous inverse}
+Choose the scales successively, and put $a_j^*=D_j\tau_j$. By Lemma~\ref{response} we may ensure on the entire enlarged parameter cube that
+\begin{equation}\label{small}
+ \left|\frac{F_j((\tau_i b_i)_{i<j},\tau_j b_j)}{a_j^*}-b_j\right|
+                  \le 1/128,\qquad
+                 6\sum_{i>j}\tau_i\le a_j^*/128 .
+\end{equation}
+For the second condition it suffices at step $i$ to impose $6\tau_i<2^{j-i}a_j^*/128$ for the finitely many $j<i$. Impose also $3\tau_i<2^{-i}\min(1,\epsilon)$. Since the prefix weights are between one and two, adding the tail changes the norm at $v(s_j)$ by at most $6\sum_{i>j}\tau_i$, by multiplicative comparison. Thus
+\[
+       H_j(b)=\frac{\mu_{X(b)}(v(s_j))-1}{a_j^*},\qquad
+       E_j(b)=H_j(b)-b_j,\qquad |E_j(b)|\le1/64.
+\]
+Each $E_j$ is concave. On the smaller cube $[1,2]^{\mathbb N}$ this implies
+\begin{equation}\label{contract}
+                   \|E(b)-E(c)\|_\infty\le \tfrac1{16}\|b-c\|_\infty .
+\end{equation}
+Indeed for $b\ne c$ extend the segment in both directions by sup length $1/2$, staying in $[1/2,3]^{\mathbb N}$. The slope on the inner segment lies between the two end slopes by concavity, each bounded in absolute value by $(2/64)/(1/2)$.
+
+For every $z\in[5/4,7/4]^{\mathbb N}$ the map $b\mapsto z-E(b)$ is a contraction of the complete smaller cube in the sup norm into itself. Its fixed point is the unique solution there of $H(b)=z$. This proves interpolation with
+\[
+                       I_j=1+a_j^*[5/4,7/4].
+\]
+Product convergence of the $b_i$ gives uniform convergence of the edge variables by summability of the scales. Hence $H$ is product-continuous. By \eqref{contract} it is injective on the smaller cube. The cube is compact in the product topology, so the inverse on its image is product-continuous. The laws vary weakly continuously and the shapes vary continuously in Hausdorff distance, by the same multiplicative comparison. Distinct targets give distinct bodies. This proves the embedding, and \eqref{cone} with its critical case gives the exact contact set in Theorem~\ref{infty}.
+
+\begin{corollary}\label{oscillate}
+Two shapes with the same contact set on $x_1+x_2=1$ can have radial differences of arbitrarily prescribed signs, including zeros, at the successive $v(s_j)$. In particular there are two such shapes whose radial ordering reverses infinitely often on approach to the diagonal.
+\end{corollary}
+\begin{proof}
+Choose two sequences in the same intervals, remembering that radii are reciprocals. For the last claim take $s_*=0$ and alternating strict signs.
+\end{proof}
+
+\section{An effective example requiring infinite support}\label{escape}
+
+By Lemma~\ref{round} and continuity, shapes of finite laws are dense among admissible shapes. This raises the question of whether every shape has a finite-law realization.
+
+\subsection{Exact agreement on a finite list}
+
+
+\begin{corollary}\label{separation}
+Fix $\epsilon>0$ and any finite set of directions. There exist two limit shapes with identical radii in those directions, one generated by a finite law and the other admitting no finite law. Both generating laws can be supported in $[1,1+\epsilon]$. In fact the second shape may be chosen from a homeomorphic copy of the Hilbert cube consisting entirely of such examples.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{infty} with $X_0=1$, a sequence beginning with the given inequivalent nondiagonal directions in decreasing $s$-order and continuing down to zero. Fix arbitrary targets in the intervals for this finite prefix. Let its length be $m$. For the first shape set all heights past $m$ to zero. The estimates in \eqref{small} still hold with the smaller tail. The same contraction on $[1,2]^m$ fits the first $m$ targets exactly, using at most $m+1$ atoms. If $m=0$, take constant time one. The diagonal sample equals one for both the finite and infinite constructions.
+
+For the second shape give block $k$ the next $2k$ unused indices in succession. In this block the data of laws with at most $k$ atoms in $[0,k]$, including the zero vector for degenerate laws, form a compact set of dimension at most $2k-1$ by continuity and Theorem~\ref{sharp}. The block's target box therefore contains a smaller closed box with positive side lengths disjoint from this set. Choose such a box for each $k$. The product still embeds by Theorem~\ref{infty}, and no member admits a finite law since every finite law is covered at some $k$. In fact, on every finite prefix of the entire sequence each member still has a finite-law match, which can change with the prefix.
+\end{proof}
+\subsection{Compact sets to avoid}
+For $k\ge1$ and any rational list $S$ of $2k$ distinct directions, let $A_k(S)$ consist of the vectors of time constants on this list from laws with at most $k$ atoms in $[0,k]$. Include laws whose time constant vanishes. The parameter space $[0,k]^k$ times the closed probability simplex is compact. Weak continuity, applied after scaling by $1/k$, makes $A_k(S)$ compact. The only additional vector from the degenerate laws is zero. Thus Theorem~\ref{sharp} gives
+\[
+                         \dim_{\rm H}A_k(S)\le 2k-1<2k .
+\]
+
+
+Dropping $S$ from the notation, sup distance to $A_k$ is computable at computable vectors. Indeed, approximate the scaled locations and probabilities by rational grids. Rounding each location within $t$ and coupling labels with mismatch probability at most $t$ gives the coupling of Corollary~\ref{mod}. For example, round the first $k-1$ probabilities down to a mesh of at most $t/k$ and put the remainder in the last category. Each scaled grid law is itself a row along a computable subsequence, so \eqref{bracket} approximates its time constants. Using \eqref{modbound} with the requested error divided by $k$ and rescaling gives finite approximations with certified error. In particular strictly positive distance can be certified whenever it holds.
+
+\subsection{A local supply of shapes}
+Fix a rational $\vec p_c<p^\dagger<1$. Such a rational can be fixed explicitly. For example $p^\dagger=1-2^{-9}$ works. To see this, at bond probability $1-2^{-8}$, if the oriented cluster of the origin is finite, its exterior edge boundary contains a dual circuit around the origin, with the cluster on the inner side of every edge. One obtains it by tracing the outer boundary of the union of unit squares centered on the reachable vertices, splitting at repeated corners and retaining a loop enclosing zero. On a length $m$ circuit half the outward steps across the boundary are north or east, by balance of the normals. All those bonds must be closed. There are at most $4m\cdot4^m$ such circuits since one can start at a crossing of the positive horizontal ray at distance at most $m$. The sum $\sum_{m\ge4}4m\cdot4^m(2^{-8})^{m/2}=13/144$ is below one. Thus oriented survival has positive probability already below $p^\dagger$.
+
+Start with a rational finite law $\lambda$ on $[1,2]$ with $p_0=\lambda(\{1\})>p^\dagger$. For every $\delta>0$ choose $p^\dagger<p_*<p_0$ with $p_0-p_*<\delta$. Choose $2k$ strictly decreasing rational directions between $w(p_*)$ and $w(p_0)$ and extend them to a sequence decreasing to $w(p_*)$. Apply Section~\ref{count} with this initial law. The changed laws are within $\delta$ of $\lambda$ in total variation, since only the event $p_*<U\le p_0$ changes. Their first $2k$ samples fill a box of positive volume, so some are at positive distance from the corresponding $A_k$.
+
+We may retain a \emph{rational finite} witness. Keep the unchanged part of $\lambda$, truncate the list of added heights and approximate the finitely many heights and cut probabilities by rationals. All bounds on the moved mass, remaining mass at one and distance from $A_k$ are strict. Weak continuity therefore preserves them for sufficiently accurate choices. This step only moves some mass originally at one to nearby rational values. The new values may be required to lie in $(1,1+\epsilon)$ for any prescribed $\epsilon>0$.
+
+\subsection{Diagonal construction}
+Set $\lambda_0=\delta_1$ and $b_0=1$. At stage $k\ge1$, enumerate pairs consisting of a rational list of $2k$ distinct directions and a rational finite law $\lambda_k$ obtained from $\lambda_{k-1}$ by moving less than $b_{k-1}/4$ mass from one into $(1,1+2^{-k})$, leaving more than $p^\dagger$ mass at one. Use dovetailing of the distance computations above until a pair has certified distance greater than a positive rational $d_k$ from its $A_k$. The local construction proves termination. Fix an enumeration, precision schedule and tie rule to make the procedure deterministic.
+
+Choose rational $0<b_k<b_{k-1}/4$ so that a change of at most $b_k$ in total variation on $[1,2]$ changes every gauge sample by less than $d_k/2$. This is effective by maximal coupling, scaling the times by $1/2$ and applying Corollary~\ref{mod}. The remaining geometric tail of changes has total variation at most $b_k/3$. Hence the laws converge effectively in total variation to a law $\lambda$ concentrated on their countable union of rational supports. Its gauge avoids every selected $A_k$. Any finite competitor would have at most $k$ atoms in $[0,k]$ for some integer $k$, a contradiction.
+
+Finally, Corollary~\ref{mod} gives an effective uniform approximation to $\mu_\lambda$ by the gauges of the finite stages. For each such stage use \eqref{bracket} after rescaling to convert to rational polygons with uniform gauge error tending effectively to zero. More explicitly, if the support function $h$ of a computed rational polygon obeys $|h-\mu_\lambda|\le e<1/2$ on $\Sph$, then $h\ge1-e$ there since $\mu_\lambda\ge\|\cdot\|_1$. Its polar is a rational polygon whose radial factors differ from those of $B_\lambda$ by at most $e/(1-e)$, also bounding Hausdorff distance in the sup norm. This completes Theorem~\ref{avoid}.
+
+\clearpage\section{Examples and the scope of the criterion}\label{examples}
+\subsection{An explicit three-direction box}\label{box3}
+Here is one instance of Theorem~\ref{sharp} with no unknown speeds or time constants in the data. Put $m=2^{20}$. Choose one excess independently in each row of the following table. For each such triple there is a law on two points in $[1,2]$ realizing all three choices. There is also a law with a smooth density on $[1,2]$ realizing those same choices.
+\[
+\begin{array}{lcc}
+\toprule
+ \text{Direction} & v &\text{Allowed values of }\mu(v)-1\\
+\midrule
+ \text{Axis} &(1,0)& [2^{-78},2^{-76}]\\
+ \text{Near the axis}&(1-1/m,1/m)&[2^{-106},2^{-102}]\\
+ \text{Diagonal}&(1/2,1/2)&[2^{-110},2^{-109}]\\
+\bottomrule
+\end{array}
+\]
+Use $X=1+h+t{\bf1}_{\{U>p\}}$, with
+\[
+     0\le h\le2^{-108},\qquad 2^{-80}\le t\le1/4,\qquad
+                     P=1-2^{-9}\le p\le Q=1-2^{-60}.
+\]
+All these laws give diagonal excess $h$ since $P>\vec p_c$ by Section~\ref{escape}. At $p=Q$ the middle excess is also $h$. Indeed the comparison in Section~\ref{dim} with step length $m$ needs at most two flags per fine edge. The time coordinate of the edge determines the step index modulo $m$, and for each of the two fixed paths the starting point is then determined by translation. Take two flags with $r=1-2^{-30}$. Then $1-(1-r)^2=Q$ and $r^m\ge1-2^{-10}>\vec p_c$, so $w(Q)\ge 1-2/m$.
+
+To check the two lower bounds, consider weights one and two with probability $q$ of two, and write $v=(1-\eta,\eta)$. For a simple path from zero to $nv$ costing at most $n(1+\delta)$, its length $k$ is at least $n$, at most $(\eta+\delta)k$ steps are not eastward, and at most $\delta k$ edges cost two. For $B>1$ the number of candidate step strings at length $k$ is bounded by $B^{(\eta+\delta)k}(1+3/B)^k$ by the binomial theorem. If $\delta\le q/2$, the binomial lower tail on a fixed simple path is at most $\exp(-qk/8)$. In each row below,
+\[
+\begin{array}{ccccc}\toprule
+ q &\eta&\delta&B &(\eta+\delta)\log B+3/B \text{ is at most}\\ \midrule
+ 2^{-60}&0&2^{-72}&2^{72}&75\cdot2^{-72}<2^{-63}\\
+ 2^{-9}&2^{-20}&2^{-20}&2^{20}&43\cdot2^{-20}<2^{-12}\\ \bottomrule
+\end{array}
+\]
+Hence summing over $k\ge n$ gives a summable bound in $n$ along multiples clearing the denominators. By Borel--Cantelli the respective excesses are at least $2^{-72}$ and $2^{-20}$. Using concavity as in \eqref{faces}, the axis excess for $t=1/4$ is at least $2^{-74}$ and the middle excess at $p=P$ is at least $2^{-100}$. At $t=2^{-80}$ the axis excess is below $2^{-79}$. The three target intervals lie strictly between the corresponding face bounds. The fixed point argument applies. Even adding independent smooth noise supported in $(0,2^{-112})$ changes any sample by at most $2^{-111}$ and preserves all signs.
+
+The intervals were chosen for transparent arithmetic. For instance, in the first row of the entropy table one uses only $\log 2<1$ and $75<2^9$. The small targets are changes in the time constants themselves. No extrapolation of a simulated shape is involved. The argument locates a law for every triple by existence and gives no explicit choice of $p,t,h$ for a specified triple.
+\clearpage
+
+\subsection{A body that fails}
+For $K=[-1,1]\times[-2,2]$ the gauge takes values $1$ and $1/2$ on the positive coordinate axes. Every row norm takes equal values there. In \eqref{approach}, the left side is at least $1/4$. Consequently
+\[
+                    \Phi_n(K)\ge\frac{1}{4(1/n+\eta_n)}.
+\]
+This recovers a simple symmetry obstruction with a diverging lower bound. The example serves to check the scale in the test. Symmetry can of course be checked directly.
+
+\subsection{A nonconstant two-point example}
+The finite construction also specifies a nontrivial body by a converging sequence of rational polygons. Let $\epsilon=2^{-10}$. Use the single row law
+\[
+       \pi=\tfrac12\delta_{1/2}+\tfrac12\delta_{(1+\epsilon)/2}
+\]
+at levels divisible by $2048$. It belongs to $\PiN$ at all these levels. Define $K$ by
+\begin{equation}\label{example}
+                    K^\circ=\lim_{2048\mid n,\ n\to\infty} 2P_{n,\pi}.
+\end{equation}
+The Hausdorff error in this formula is at most $2\eta_n$. For this one row one may replace the maximum over laws in \eqref{error} by just its own gap. By \eqref{bracket} and Theorem~\ref{uniformth}, $K$ is the shape for equal probabilities on $1$ and $1+\epsilon$. Here is an elementary separation from both the coordinate square and the coordinate diamond:
+\begin{equation}\label{distinct}
+             g_K(1,0)<g_K(1,1)<2g_K(1,0).
+\end{equation}
+The first inequality follows from $g_K(1,1)\ge2$ and $g_K(1,0)\le1+\epsilon$.
+
+In each successive unit square on the diagonal choose the cheaper of the two monotone two-edge paths joining its opposite corners. The number of expensive edges paid for is the minimum of two independent $\operatorname{Bin}(2,1/2)$ variables. Its mean is $(3/4)^2+(1/4)^2=5/8$, so $g_K(1,1)\le2+5\epsilon/8$.
+
+For the axis, consider a simple path from $0$ to $(j,0)$ costing at most $j(1+3\epsilon/8)$. Its length $k$ lies between $j$ and $j(1+3\epsilon/8)$. At most $k-j<k/2048$ of its steps can be non-eastward. The number of candidate paths of length $k$ is bounded by
+\[
+ \sum_{i\le k/2048}\binom ki3^i
+ \le 4096^{k/2048}(1+3/4096)^k<e^{k/100}.
+\]
+The last estimate uses $\log 2<1$ and $\log(1+x)\le x$. On a fixed simple path the count of expensive edges has law $\operatorname{Bin}(k,1/2)$. It must be at most $3j/8\le3k/8$, an event of probability at most $e^{-k/32}$ by Hoeffding's inequality. Summing over $k\ge j$ gives a bound summable in $j$. Positive weights allow loop deletion and ensure existence of minimizing paths. By Borel--Cantelli, $g_K(1,0)\ge1+3\epsilon/8$, proving \eqref{distinct}.
+
+\subsection{One lower certificate in full}
+Give each edge time zero with probability $p=2^{-500}$ and time one otherwise. Set $H=l=1$, $\delta=1/2$ and $q=(1/8,0)$. The right side of \eqref{bad} is between $3/8$ and $5/8$. A crossing is bad exactly when some edge incident to the origin has time zero. Indeed a single such edge reaches the boundary, and every nonempty path must begin with an incident edge. Here $D=25$, $\theta=2/5$ and
+\[
+                1-(1-p)^4\le4p<100^{-63}=\beta.
+\]
+Thus $\mu_\nu(1,0)\ge1/8$. This very conservative bound illustrates how a finite check can control paths of arbitrary length.
+
+\clearpage
+\subsection{How to generate the tests}
+For clarity the finite operations can be performed in this order.
+\begin{enumerate}
+\item Form $V_n$. List the weak compositions of $n^8$ into $n^5+1$ parts, divide by $n^8$ and discard those with four-sample second moment above one.
+\item For each remaining row calculate \eqref{U} and \eqref{L}. Each graph is finite. For each assignment of letters to edges, use shortest paths to compute the cost or to test \eqref{bad}, then multiply by the product of the letter probabilities and sum. The default upper and lower entries are $A$ and $0$.
+\item For each row form \eqref{dual}. Compute its vertices by enumerating supports of size at most two, retaining the feasible intersections with independent active constraints. Store their differences $a-b$ as one finite set. The stored sets suffice for all future input bodies at this level.
+\end{enumerate}
+At level one only the zero lower vector is eligible and no upper graph is available. Thus $\Phi_1(K)=\max_{v\in V_1}g_K(v)/A$ by \eqref{primal}. In particular the coordinate square $[-1,1]^2$ gives $1/1458$ and the unit $\ell^1$ ball gives $1/729$.
+
+Each level uses bounded loops determined by $n$. For example the lower graphs have at most $(3n)^2$ vertices, and the probability alphabet has $n^5+1$ letters. This makes the construction costly even at small levels. There is no claim that the infinite boundedness test terminates as a yes-or-no procedure for an arbitrary body. The terminating approximation assertion is \eqref{distance}, with its prescribed moment budget and distance tolerance.
+
+\begin{thebibliography}{99}
+\bibitem{AP} S. E. Alm and R. Parviainen.
+Lower and upper bounds for the time constant of first-passage percolation.
+\emph{Combin. Probab. Comput.} \textbf{11} (2002), 433--445.
+\doi{10.1017/S0963548302005266}.
+\bibitem{ADH} A. Auffinger, M. Damron and J. Hanson.
+\emph{50 Years of First-Passage Percolation}.
+University Lecture Series \textbf{68}, American Mathematical Society, 2017.
+\doi{10.1090/ulect/068}. Numbering in the text follows \arx{1511.03262v2}, especially pp.~8--11, 15 and 21.
+\bibitem{B} E. Bates.
+Empirical measures, geodesic lengths, and a variational formula in first-passage percolation.
+\arx{2006.12580v3} (2021).
+\bibitem{CD} J. T. Cox and R. Durrett.
+Some limit theorems for percolation processes with necessary and sufficient conditions.
+\emph{Ann. Probab.} \textbf{9} (1981), 583--603.
+\doi{10.1214/aop/1176994364}.
+\bibitem{CK} J. T. Cox and H. Kesten.
+On the continuity of the time constant of first-passage percolation.
+\emph{J. Appl. Probab.} \textbf{18} (1981), 809--819.
+\doi{10.2307/3213056}.
+\bibitem{DH} M. Damron and M. Hochman.
+Examples of nonpolygonal limit shapes in i.i.d.\ first-passage percolation and infinite coexistence in spatial growth models.
+\emph{Ann. Appl. Probab.} \textbf{23} (2013), 1074--1085. \doi{10.1214/12-AAP864}. See \arx{1009.2523v3}.
+\bibitem{D} R. Durrett.
+Oriented percolation in two dimensions.
+\emph{Ann. Probab.} \textbf{12} (1984), 999--1040. \doi{10.1214/aop/1176993140}.
+\bibitem{DL} R. Durrett and T. M. Liggett.
+The shape of the limit set in Richardson's growth model.
+\emph{Ann. Probab.} \textbf{9} (1981), 186--193. \doi{10.1214/aop/1176994460}.
+\bibitem{GMPT} O. Garet, R. Marchand, E. B. Procaccia and M. Th\'eret.
+Continuity of the time and isoperimetric constants in supercritical percolation.
+\emph{Electron. J. Probab.} \textbf{22} (2017), 1--35.
+\doi{10.1214/17-EJP90}. See \arx{1512.00742v2}.
+\bibitem{HM} O. H\"aggstr\"om and R. Meester.
+Asymptotic shapes for stationary first passage percolation.
+\emph{Ann. Probab.} \textbf{23} (1995), 1511--1522.
+\doi{10.1214/aop/1176987792}.
+\bibitem{K} H. Kesten.
+Aspects of first passage percolation.
+In \emph{\'Ecole d'\'et\'e de probabilit\'es de Saint-Flour XIV}, Lecture Notes in Mathematics \textbf{1180}, Springer, 1986, 125--264.
+\doi{10.1007/BFb0074919}.
+\bibitem{M} R. Marchand.
+Strict inequalities for the time constant in first passage percolation.
+\emph{Ann. Appl. Probab.} \textbf{12} (2002), 1001--1038.
+\doi{10.1214/aoap/1031863179}.
+\end{thebibliography}
+\end{document}

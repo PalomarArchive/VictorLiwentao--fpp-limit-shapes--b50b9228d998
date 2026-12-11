@@ -1,0 +1,16 @@
+Full first level: 2 laws, 8 directions. Square 1/1458, diamond 1/729.
+Exact primal/dual agreement in 2700 interval problems, including zero widths.
+Last visits and displacement bound: all 65536 eight-step paths passed.
+Two lower-certificate probabilities matched 1-(1-p)^4 on 4096 configurations each.
+Normalized nonconstant 0/1 law: q=(1/8,0) certified. Constant unit-time box passed.
+One-sided rounding: 160 exact coupling checks, including a rare large atom.
+Two-point example: 16 square assignments, mean 5/8 and strict comparison passed.
+Only level 1 was generated in full. The general results use the written arguments.
+Oriented circuit sum at p=1-2^-8: 13/144 < 1.
+Two-flag comparison: high opening probability and near-axis slope passed.
+Both path entropy bounds lie strictly below their Chernoff exponents.
+Three-direction box: all six strict face margins survive smoothing.
+Maximal coupling and conditional change bound: 441 pairs of three-label laws.
+Coarse paths: at most two uses of a fine edge on 15 test grids.
+32 synthetic interval constructions and contraction constants passed.
+These checks cover finite steps. No limiting FPP profile was inferred numerically.

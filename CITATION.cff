@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript for the mathematical arguments and this repository for the accompanying code."
+title: "Radial tests and interpolation for planar first-passage shapes"
+type: software
+authors:
+  - family-names: Li
+    given-names: Wentao
+  - name: "ChatGPT (OpenAI)"
+version: "2"
+date-released: "2026-12-11"
+repository-code: "https://github.com/VictorLiwentao/first-passage-shapes"
+preferred-citation:
+  type: unpublished
+  title: "Radial tests and interpolation for planar first-passage shapes"
+  authors:
+    - family-names: Li
+      given-names: Wentao
+    - name: "ChatGPT (OpenAI)"
+  year: 2026
+  notes: "Research draft, version 2, December 11, 2026."
+  url: "https://github.com/VictorLiwentao/first-passage-shapes/blob/main/fpp-shapes.pdf"
