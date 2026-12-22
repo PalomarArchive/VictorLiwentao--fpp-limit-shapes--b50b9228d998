@@ -1,376 +1,373 @@
-import ProofAtlas.FPP.ExtendedMoment
-import ProofAtlas.FPP.Selection
-import ProofAtlas.FPP.PolarEval
-import ProofAtlas.FPP.AbsoluteSeparation
-import ProofAtlas.FPP.MassTable
-import ProofAtlas.FPP.DenseShapes
-import ProofAtlas.FPP.RadiusBox
-import ProofAtlas.FPP.NonIdentifiability
-import ProofAtlas.FPP.PrefixSeparation
-import ProofAtlas.FPP.InfiniteSupport
-import ProofAtlas.FPP.ExplicitBox
-import ProofAtlas.FPP.FirstLevel
-import ProofAtlas.FPP.AtomDistance
-import ProofAtlas.FPP.SharpDimension
-import ProofAtlas.FPP.ContactCriterion
-import ProofAtlas.FPP.InfiniteInterpolation
-import ProofAtlas.FPP.Endpoint
-import ProofAtlas.FPP.Rectangle
-import ProofAtlas.FPP.StageGap
-import ProofAtlas.FPP.FiniteBox
-import ProofAtlas.FPP.Modulus
-import ProofAtlas.FPP.PolarDistance
-import ProofAtlas.FPP.Dimension
-import ProofAtlas.FPP.LawNorm
-import ProofAtlas.FPP.Computed
-import ProofAtlas.FPP.Occurrence
-import ProofAtlas.FPP.Subcritical
-import ProofAtlas.FPP.Uniform
-import ProofAtlas.FPP.Certificate
-import ProofAtlas.FPP.Interior
-import ProofAtlas.FPP.Upper
-import ProofAtlas.FPP.Detours
-import ProofAtlas.FPP.Row
+module
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Convex.Gauge
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.ProductMeasure
+public import Mathlib.Topology.MetricSpace.Closeds
+public import Mathlib.Topology.MetricSpace.HausdorffDimension
 
-/-! Fixed checkpoint statements. Each has a checked proof so that the challenge
-itself also builds without introducing axioms or holes. -/
+/-!
+# Limit shapes of planar i.i.d. first-passage percolation
 
-open MeasureTheory
-namespace ProofAtlas.Checkpoints
+Give the edges of the square lattice independent random times with a common law `ν` on `[0, ∞)`.
+The passage time of a vertex is the least total time of a walk from the origin. Rescaled by the
+time, the set of vertices reached converges to a compact convex set, the limit shape. Auffinger,
+Damron and Hanson ask which compact convex sets occur.
 
-theorem radialMinimum {V : Type*} [Fintype V] [Nonempty V] {n : ℚ}
-    (hn : 0 < n) (L U : V → ℚ) (g : V → ℝ) :
-    IsLeast (FPP.scaleCost n L U g '' Set.Ici 0) (FPP.rowValue n L U g) :=
-  FPP.rowValue_isLeast hn L U g
+* `limitShape_existsUnique`: each admissible law has exactly one compact limit shape. This is the
+  classical shape theorem. It confirms that `IsLimitShape` is the intended notion.
+* `radial_criterion`: a compact convex set `K` occurs exactly when the origin is an interior point
+  and an explicit sequence `test K` of finite tests on its radii is bounded.
+* `optimal_moment`: the supremum of the tests is their limit and the least moment scale of a law
+  with limit shape `K`. If the tests are unbounded, they tend to infinity.
+* `tests_sparse`: the tests use rational linear forms with at most two nonzero coefficients.
+* `radial_dimension`, `radial_box`: laws on at most `k` points realize a set of Hausdorff
+  dimension `min d (2k-1)` for `d` inequivalent radii, and all values in some box if `d ≤ 2k-1`.
+* `infinite_interpolation`: one law can match prescribed values in infinitely many directions.
+* `infinite_support`: some limit shape is not the limit shape of any finitely supported law.
 
-open scoped ENNReal NNReal
+The linear forms do not depend on `K` or on an unknown law, and a computer can list their
+coefficients from the level. The criterion needs infinitely many levels. It does not decide whether a given
+set, such as the square, occurs.
+-/
 
-theorem weakCompactness : IsCompact FPP.normalizedLaws :=
-  FPP.normalizedLaws_compact
+@[expose] public noncomputable section
+namespace FirstPassageShapes
+open MeasureTheory Filter Topology Set TopologicalSpace
+open scoped NNReal ENNReal Pointwise ContDiff
 
-open FPP FPP.Lattice in
-theorem passageMoment {ν : ProbabilityMeasure ℝ≥0} (hν : ν ∈ normalizedLaws)
-    (z : Vertex) {b : ℕ} (hb : radius z + 2 ≤ b) :
-    (∫⁻ w, ↑(finiteTime b z w ^ 2) ∂(boxLaw b ν).toMeasure) ≤ (1458 * ↑(radius z)) ^ 2 :=
-  finiteTime_secondMoment hν z hb
+/-! ### Passage times and limit shapes -/
 
-open Filter Topology
+abbrev Plane := ℝ × ℝ
+abbrev Vertex := ℤ × ℤ
 
-open FPP FPP.Lattice in
-theorem upperTable {α : Type*} {l : Filter α}
-    {ν : normalizedLaws} {x : Direction} {laws : α → normalizedLaws}
-    {dirs : α → Direction} {levels : α → ℕ}
-    (hν : Tendsto laws l (𝓝 ν)) (hx : Tendsto dirs l (𝓝 x)) (hn : Tendsto levels l atTop)
-    {a : ℝ} (ha : planeTime ν x.val < a) :
-    ∀ᶠ i in l, upper (laws i) (dirs i) (levels i) < a :=
-  upper_eventually_lt hν hx hn ha
+/-- Unordered pairs of vertices. Only the edges of the lattice are used by walks. -/
+abbrev Bond := Sym2 Vertex
 
-open FPP FPP.Lattice in
-theorem directional (ν : normalizedLaws) (z : Vertex) :
-    Tendsto (fun n : ℕ ↦ ∫ w, |travel (n • z) w / (n : ℝ) - timeConstant ν z| ∂field ν.val)
-      atTop (𝓝 0) :=
-  tendsto_travel_L1 ν z
+/-- The square lattice: neighbours have `ℓ¹` distance one. -/
+def lattice : SimpleGraph Vertex where
+  Adj x y := (x.1 - y.1).natAbs + (x.2 - y.2).natAbs = 1
+  symm := ⟨fun x y h => by
+      rw [← Int.natAbs_neg, ← Int.natAbs_neg (y.2 - x.2), Int.neg_sub, Int.neg_sub]
+      exact h⟩
+  loopless := ⟨fun x h => by simp at h⟩
 
-open FPP FPP.Lattice in
-theorem lowerCertificate {H ℓ : ℕ} {a δ : ℝ} {q : Plane →ₗ[ℝ] ℝ}
-    (ν : normalizedLaws) (hH : 0 < H) (hℓ : 0 < ℓ)
-    (ha : 0 ≤ a) (hq : ∀ y, q y ≤ a * ‖y‖) (hδ : 0 < δ) (sep : 4*a ≤ δ * H)
-    (rare : field ν.val (crossing H ℓ q δ) ≤ threshold H a δ) (v : Plane) :
-    q v ≤ planeTime ν v :=
-  lower_certificate ν hH hℓ ha hq hδ sep rare v
+/-- The least total time of a walk from the origin to `z`. -/
+def passageTime (w : Bond → ℝ≥0) (z : Vertex) : ℝ≥0 :=
+  ⨅ p : lattice.Walk 0 z, (p.edges.map w).sum
 
-open FPP FPP.Lattice in
-theorem interiorCertificate {q : Plane →ₗ[ℝ] ℝ} {a δ : ℝ}
-    (ν : normalizedLaws) (ha : 0 ≤ a) (hq : ∀ u, q u ≤ a * ‖u‖) (hδ : 0 < δ)
-    (slack : ∀ u, q u + 4*δ*‖u‖ ≤ planeTime ν u) :
-    ∃ H ℓ : ℕ, 0 < H ∧ 0 < ℓ ∧ 4*a ≤ δ*H ∧
-      ∀ᶠ ν' in 𝓝 ν.val, field ν' (crossing H ℓ q δ) < threshold H a δ :=
-  interior_certificate ν ha hq hδ slack
+/-- Independent edge times with the common law `ν`. -/
+def environment (ν : ProbabilityMeasure ℝ≥0) : Measure (Bond → ℝ≥0) :=
+  Measure.infinitePi fun _ : Bond => (ν : Measure ℝ≥0)
 
-open FPP FPP.Lattice in
-theorem subcritical (ν : normalizedLaws) (h : 0 < timeConstant ν east) :
-    ν.val {0} < bondThreshold :=
-  subcritical_of_positive ν h
+/-- The union of the closed unit squares centred at the vertices reached by time `t`. The norm of
+the plane is the maximum norm. -/
+def reached (w : Bond → ℝ≥0) (t : ℝ) : Set Plane :=
+  {x | ∃ z : Vertex, passageTime w z ≤ t ∧ ‖x - ((z.1 : ℝ), (z.2 : ℝ))‖ ≤ 1 / 2}
 
-open FPP FPP.Lattice in
-theorem uniformGap {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, ∀ (ν : normalizedLaws) (x : Direction), upper ν x n - lower ν x n < ε :=
-  uniform_gap hε
+/-- The rescaled sets `reached w t / t` converge to `K`, in the sense of the shape theorem. -/
+def ConvergesTo (w : Bond → ℝ≥0) (K : Set Plane) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ᶠ t : ℝ in atTop,
+    ((1 - ε) * t) • K ⊆ reached w t ∧ reached w t ⊆ ((1 + ε) * t) • K
 
-open scoped Pointwise
+/-- The uniform law on the unit interval. -/
+def uniform : Measure ℝ := volume.restrict (Ioc 0 1)
 
-open FPP FPP.Lattice in
-theorem firstPassage {K : Set (ℝ × ℝ)} (hk : IsCompact K) (hc : Convex ℝ K) :
-    (∃ ν : ProbabilityMeasure ℝ≥0, ν {0} < bondThreshold ∧ momentSq ν ≠ ∞ ∧
-      ∀ᵐ w ∂field ν, ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ᶠ t : ℝ in atTop,
-        ((1-ε)*t) • K ⊆ wetRegion w t ∧ wetRegion w t ⊆ ((1+ε)*t) • K) ↔
-      0 ∈ interior K ∧ BddAbove (Set.range (test K)) :=
-  occurrence_criterion hk hc
+instance : IsProbabilityMeasure uniform := ⟨by simp [uniform, Real.volume_Ioc]⟩
 
-open FPP FPP.Lattice in
-theorem optimalMoment {K : Set Plane} (hk : IsCompact K) (hc : Convex ℝ K)
-    (ho : 0 ∈ interior K) :
-    (BddAbove (Set.range (test K)) ∧
-      IsLeast (shapeMoments K) (sSup (Set.range (test K))) ∧
-      sSup (Set.range (test K)) = sInf (shapeMoments K) ∧
-      Tendsto (test K) atTop (𝓝 (sSup (Set.range (test K))))) ∨
-    (¬ BddAbove (Set.range (test K)) ∧ shapeMoments K = ∅ ∧
-      Tendsto (test K) atTop atTop) :=
-  optimal_moment hk hc ho
+/-- The probability that the origin lies in an infinite cluster if each edge is open independently
+with probability `p`. An edge is open if its uniform variable is at most `p`. -/
+def percolation (p : ℝ≥0) : ℝ≥0∞ :=
+  Measure.infinitePi (fun _ : Bond => uniform)
+    {u | {z | ∃ q : lattice.Walk 0 z, ∀ e ∈ q.edges, u e ≤ p}.Infinite}
 
-open FPP FPP.Lattice in
-theorem sparseFamily {n : ℕ} {F : Finset (Grid n → ℚ)} (hF : F ∈ family n)
-    {z : Grid n → ℚ} (hz : z ∈ F) : (Finset.univ.filter fun v => z v ≠ 0).card ≤ 2 :=
-  family_sparse hF hz
+/-- The critical probability of bond percolation on the square lattice. -/
+def criticalProbability : ℝ≥0 := sInf {p | 0 < percolation p}
 
-open FPP FPP.Lattice in
-theorem rationalTest (K : Set Plane) (k : ℕ) (g : Grid (k+1) → ℚ)
-    (hg : ∀ p, (g p : ℝ) = radial K (direction (Nat.succ_pos k) p)) :
-    (testRat k g : ℝ) = test K k :=
-  testRat_eq K k g hg
+/-- The minimum of four times. -/
+def fourMin (t : Fin 4 → ℝ≥0) : ℝ≥0 := min (min (t 0) (t 1)) (min (t 2) (t 3))
 
-open FPP FPP.Lattice in
-theorem convergence : NormalizedLimit := normalized_limit
+/-- The second moment of the minimum of four independent times. -/
+def fourMoment (ν : ProbabilityMeasure ℝ≥0) : ℝ≥0∞ :=
+  ∫⁻ t, ↑(fourMin t ^ 2) ∂Measure.pi fun _ : Fin 4 => (ν : Measure ℝ≥0)
 
-open scoped ContDiff
+/-- The moment condition and the subcritical condition of the shape theorem. -/
+def Admissible (ν : ProbabilityMeasure ℝ≥0) : Prop :=
+  fourMoment ν ≠ ⊤ ∧ ν {0} < criticalProbability
 
-open FPP FPP.Lattice in
-theorem phaseThreshold (ν : normalizedLaws) :
-    0 < timeConstant ν east ↔ ν.val {0} < bondThreshold :=
-  positive_iff_subcritical ν
+/-- The law `ν` is admissible and the compact set `K` is almost surely its limit shape. -/
+def IsLimitShape (ν : ProbabilityMeasure ℝ≥0) (K : Set Plane) : Prop :=
+  Admissible ν ∧ IsCompact K ∧ ∀ᵐ w ∂environment ν, ConvergesTo w K
 
-open FPP FPP.Lattice in
-theorem uniqueLimitShape (ν : AdmissibleLaw) :
-    ∃! K : Set Plane, IsCompact K ∧ ∀ᵐ w ∂field ν.val, ShapeInclusions K w :=
-  exists_unique_limitShape ν
+/-- The moment scales `(𝔼 min(t₁,t₂,t₃,t₄)²)^(1/2)` of the laws with limit shape `K`. -/
+def momentScales (K : Set Plane) : Set ℝ :=
+  {m | ∃ ν, IsLimitShape ν K ∧ Real.sqrt (fourMoment ν).toReal = m}
 
-open FPP FPP.Lattice in
-theorem polarDistance {c : ℝ≥0} (K : Set Plane) (hc : 0 < c) (k : ℕ) :
-    |budgetDistance K c - polygonDistance K c k| ≤ (c : ℝ) * errorRat k :=
-  polar_distance_bound K hc k
+/-! ### The tests: laws of level `n`
 
-open FPP FPP.Lattice in
-theorem finiteBox {x : Vertex} (ε : ℚ) (hε : 0 < ε) (ν : normalizedLaws)
-    (hx : windowStart ε hε ≤ radius x) :
-    let n := firstLevel (ε/2) (half_pos hε) + 1
-    (finiteMean (radius x + n + 2) x ν - timeConstant ν x) / radius x < (ε : ℝ) :=
-  windowStart_spec ε hε ν hx
+A law of level `n` has the values `i/n` for `0 ≤ i ≤ n⁵` and probabilities that are multiples of
+`1/n⁸`. All definitions until `testForms` are finite computations with rational numbers. -/
 
-open FPP FPP.Lattice ProbabilityTheory in
-theorem modulus {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    {ν ρ : normalizedLaws} {X Y : Ω → ℝ≥0} {t : ℝ≥0}
-    (hX : Measurable X) (hY : Measurable Y)
-    (hlX : HasLaw X ν.val P) (hlY : HasLaw Y ρ.val P)
-    (hpr : P {ξ | (t : ℝ) < |(X ξ : ℝ) - Y ξ|} ≤ t)
-    (ε : ℚ) (hε : 0 < ε) (ht : (t : ℝ) ≤ (couplingTolerance ε hε : ℝ)) (x : Direction) :
-    |planeTime ν x.val - planeTime ρ x.val| < (ε : ℝ) :=
-  computed_modulus hX hY hlX hlY hpr ε hε ht x
+abbrev Value (n : ℕ) := Fin (n ^ 5 + 1)
 
-open FPP FPP.Lattice in
-theorem finiteLawContinuity {M b : ℝ} {a ρ : ℝ≥0}
-    (hM : 0 < M) (hb : 0 < b) (ha : 0 < a) (hρ : ρ < bondThreshold) :
-    ∃ C : ℝ, 0 < C ∧ ∀ {k : ℕ} (ν ν' : AdmissibleLaw) (u v : LabelData k),
-      LabelPatch M b a ρ ν u → LabelPatch M b a ρ ν' v → ∀ x : Plane,
-        |lawTime ν x - lawTime ν' x| ≤ C * dist u v * ‖x‖ :=
-  labelled_lipschitz hM hb ha hρ
+/-- The probabilities of a law of level `n`, multiplied by `n⁸`. -/
+abbrev Counts (n : ℕ) := Value n → Fin (n ^ 8 + 1)
 
-open FPP.Lattice MeasureTheory.Measure in
-theorem upperDimension {d : ℕ} (k : ℕ) (S : Fin d → ℝ) :
-    dimH (radialData k S) ≤ min (d:ℝ≥0∞) ((2*k-1:ℕ):ℝ≥0∞) :=
-  dimH_radialData_le k S
+variable {n : ℕ}
 
-open FPP Set in
-theorem mirandaBox {ι : Type*} [Fintype ι] {a b : ι → ℝ} {f : (ι → ℝ) → (ι → ℝ)}
-    (h : ∀ i, a i < b i) (hf : ContinuousOn f (Icc a b))
-    (hl : ∀ x ∈ Icc a b, ∀ i, x i = a i → f x i < 0)
-    (hr : ∀ x ∈ Icc a b, ∀ i, x i = b i → 0 < f x i) :
-    ∃ x ∈ Icc a b, f x = 0 :=
-  miranda h hf hl hr
+def value (i : Value n) : ℚ := (i.val : ℚ) / n
 
-open FPP.Lattice Set in
-theorem diamondContact :
-    StrictMonoOn contactThreshold (Icc (0:ℝ) 1) ∧
-    LipschitzOnWith 1 contactThreshold (Icc (0:ℝ) 1) ∧
-    0 < contactThreshold 0 ∧ contactThreshold 1 = 1 ∧
-    ∀ (ν : AdmissibleLaw) (M : ℝ≥0), (∀ᵐ x ∂ν.val.toMeasure, x ∈ Icc 1 M) →
-      ∀ s ∈ Icc (0:ℝ) 1, lawTime ν (diamondPoint s) = 1 ↔ contactThreshold s ≤ ν.val {1} :=
-  diamond_contact
+def weight (c : Counts n) (i : Value n) : ℚ := ((c i).val : ℚ) / (n : ℚ) ^ 8
 
-open FPP.Lattice in
-theorem nearAxis :
-    lawTime (twoPoint (1-(2:ℝ≥0)⁻¹^60)) (diamondPoint (1-2/(2^20:ℝ))) = 1 :=
-  Oriented.example_near_axis_contact
+def minValue (s : Fin 4 → Value n) : ℚ :=
+  min (min (value (s 0)) (value (s 1))) (min (value (s 2)) (value (s 3)))
 
-open FPP.Lattice Set in
-theorem commonBox {d k : ℕ} {S : Fin d → ℝ} (hk : 0 < k)
-    (hs : ∀ i, S i ∈ Icc (0:ℝ) 1) (hi : Function.Injective S)
-    (hd : d ≤ 2*k-1) {ε : ℝ≥0} (hε : 0 < ε) : RadialBox k S ε :=
-  radial_box hk hs hi hd hε
+/-- The laws of level `n` whose minimum of four samples has second moment at most one. -/
+def levelLaws (n : ℕ) : Finset (Counts n) :=
+  Finset.univ.filter fun c => (∑ i, (c i).val) = n ^ 8 ∧
+    ∑ s : Fin 4 → Value n, minValue s ^ 2 * ∏ j, weight c (s j) ≤ 1
 
-open FPP.Lattice Set MeasureTheory.Measure in
-theorem sharpDimension {d k : ℕ} {S : Fin d → ℝ} (hk : 0 < k)
-    (hs : ∀ i, S i ∈ Icc (0:ℝ) 1) (hi : Function.Injective S) :
-    dimH (radialData k S) = min (d:ℝ≥0∞) ((2*k-1:ℕ):ℝ≥0∞) :=
-  dimH_radialData hk hs hi
+/-- Edge values given on a finite set `S` and zero elsewhere. -/
+def extend (S : Finset Bond) (s : S → Value n) (e : Bond) : ℚ :=
+  if he : e ∈ S then value (s ⟨e, he⟩) else 0
 
-open FPP.Lattice FPP.Interpolation Set TopologicalSpace in
-theorem simultaneousRadii {ε r : ℝ} {s : ℕ → ℝ}
-    (hstart : s 0 ≤ 1) (ha : StrictAnti s) (ht : Tendsto s atTop (𝓝 r))
-    (hr : 0 ≤ r) (hε : 0 < ε) :
-    ∃ lo hi : ℕ → ℝ, (∀ j, 1 < lo j ∧ lo j < hi j ∧ hi j < 1+ε) ∧
-      ∃ ν : Data lo hi → AdmissibleLaw, Continuous ν ∧
-        (∀ y, ∀ᵐ (x : ℝ≥0) ∂(ν y).val.toMeasure, (x : ℝ) ∈ Icc 1 (1+ε)) ∧
-        (∀ y j, lawTime (ν y) (diamondPoint (s j)) = (y j).val) ∧
-        (∀ y t, t ∈ Icc (0:ℝ) 1 → (lawTime (ν y) (diamondPoint t) = 1 ↔ t ≤ r)) ∧
-        IsClosedEmbedding (fun y ↦ compactShape (ν y)) ∧
-        ∃ e : (ℕ → unitInterval) ≃ₜ Data lo hi,
-          IsClosedEmbedding (fun x ↦ compactShape (ν (e x))) :=
-  infinite_interpolation hstart ha ht hr hε
+/-- The expectation of `f` for independent edge values on `S`. -/
+def expectation (c : Counts n) (S : Finset Bond) (f : (S → Value n) → ℚ) : ℚ :=
+  ∑ s, f s * ∏ i, weight c (s i)
 
-open FPP.Lattice FPP.Lattice.Examples in
-theorem rectangleExcluded : ¬ Occurs rectangle :=
-  rectangle_excluded
+/-- The edge lists of the self-avoiding paths from `x` to `y` in `V`, found by a search with at
+most `d` steps. -/
+def search : ℕ → Finset Vertex → Vertex → Vertex → Finset (List Bond)
+  | 0, _, _, _ => ∅
+  | d + 1, V, x, y =>
+    if y ∉ V then ∅
+    else if x = y then {[]}
+    else V.biUnion fun z =>
+      if (z.1 - y.1).natAbs + (z.2 - y.2).natAbs = 1 then
+        (search d (V.erase y) x z).image (List.cons s(z, y))
+      else ∅
 
-open FPP.Exclusion in
-theorem finiteSeparation {k n : ℕ} {P : Code} {δ : ℚ} {Y : Fin (2*k) → ℚ × ℚ}
-    (hk : 0 < k) (hp : valid P 1) (h : GapTest k P δ Y n) :
-    Gap k P δ Y :=
-  gap_sound hk hp h
+def paths (V : Finset Vertex) (x y : Vertex) : Finset (List Bond) := search V.card V x y
 
-open FPP.Lattice Set in
-theorem rationalGaugeBox {d k : ℕ} {S : Fin d → ℚ} {ε : ℚ} (hk : 0 < k)
-    (hs : ∀ i, S i ∈ Icc (0:ℚ) 1) (hi : Function.Injective S)
-    (hd : d ≤ 2*k-1) (hε : 0 < ε) :
-    BoxSearch.Realized k S ε (rationalBox k S ε hk hs hi hd hε) :=
-  rationalBox_spec hk hs hi hd hε
+/-- The maximum norm of a vertex. -/
+def size (x : Vertex) : ℕ := max x.1.natAbs x.2.natAbs
 
-open FPP.Lattice Set MeasureTheory.Measure in
-theorem radiusDimension {d k : ℕ} {S : Fin d → ℝ} (hk : 0 < k)
-    (hs : ∀ i, S i ∈ Icc (0:ℝ) 1) (hi : Function.Injective S) :
-    dimH (radiiData k S) = min (d:ℝ≥0∞) ((2*k-1:ℕ):ℝ≥0∞) :=
-  dimH_radiiData hk hs hi
+/-! ### The tests: upper bounds for the time constant
 
-open FPP.Lattice Set in
-theorem rationalRadiusBox {d k : ℕ} {S : Fin d → ℚ} {ε : ℚ} (hk : 0 < k)
-    (hs : ∀ i, S i ∈ Icc (0:ℚ) 1) (hi : Function.Injective S)
-    (hd : d ≤ 2*k-1) (hε : 0 < ε) :
-    let V := rationalRadiiBox k S ε hk hs hi hd hε
-    RealizedRadii k (fun i => S i) (ε:ℝ).toNNReal
-      (fun i => ((V i).1:ℝ)) (fun i => ((V i).2:ℝ)) :=
-  rationalRadiiBox_spec hk hs hi hd hε
+The time constant is the limit of the mean passage time per unit of length. For the laws of a
+level, whose minimum of four samples has second moment at most one, it is at most 1458 in each
+direction of maximum norm one. -/
 
-open FPP FPP.Lattice in
-theorem smoothAgreement {d : ℕ} {ε : ℝ≥0} (V : Fin d → Direction) (hε : 0 < ε) :
-    ∃ μ ν : AdmissibleLaw, SmoothDensity μ.val (1+ε) ∧ SmoothDensity ν.val (1+ε) ∧
-      limitShape μ ≠ limitShape ν ∧ ∀ i,
-        FPP.radius (limitShape μ) (V i) = FPP.radius (limitShape ν) (V i) :=
-  smooth_nonidentification V hε
+def box (b : ℕ) : Finset Vertex := Finset.Icc (-(b : ℤ)) b ×ˢ Finset.Icc (-(b : ℤ)) b
 
-open FPP.Lattice Set in
-theorem smoothPolynomials {d : ℕ} {S : Fin d → ℝ} {ε : ℝ≥0}
-    (hs : ∀ i, S i ∈ Icc (0:ℝ) 1) (hi : Function.Injective S)
-    (hε : 0 < ε) {P : MvPolynomial (Fin d) ℝ}
-    (hp : ∀ ν : AdmissibleLaw, SmoothDensity ν.val (1+ε) →
-      MvPolynomial.eval (fun i => rayRadius ν (S i)) P = 0) :
-    P = 0 :=
-  smooth_rayRadius_polynomial hs hi hε hp
+def boxEdges (b : ℕ) : Finset Bond :=
+  ((box b ×ˢ box b).filter fun a =>
+    (a.1.1 - a.2.1).natAbs + (a.1.2 - a.2.2).natAbs = 1).image fun p => s(p.1, p.2)
 
-open FPP.Lattice FPP.Interpolation in
-theorem radialSigns {s : ℕ → ℝ} {ε r : ℝ}
-    (hstart : s 0 ≤ 1) (ha : StrictAnti s) (ht : Tendsto s atTop (𝓝 r))
-    (hr : 0 ≤ r) (hε : 0 < ε) (σ : ℕ → Ordering) :
-    ∃ μ ν : AdmissibleLaw, Window μ ε ∧ Window ν ε ∧
-      (∀ t, lawTime μ (diamondPoint t) = 1 ↔ |t| ≤ r) ∧
-      (∀ t, lawTime ν (diamondPoint t) = 1 ↔ |t| ≤ r) ∧
-      ∀ n, Signed (σ n) (radialFactor μ (s n)) (radialFactor ν (s n)) :=
-  prescribed_signs hstart ha ht hr hε σ
+/-- The least cost of a self-avoiding path from the origin to `z` in the box of radius `b`. -/
+def boxTime (b : ℕ) (z : Vertex) (cost : Bond → ℚ) : ℚ :=
+  let L := paths (box b) 0 z
+  if h : L.Nonempty then L.inf' h fun l => (l.map cost).sum else 0
 
-open FPP FPP.Lattice FPP.Interpolation Set in
-theorem finiteAgreement {ε : ℝ} {D : Set Direction} (hD : D.Finite) (hε : 0 < ε) :
-    ∃ μ : AdmissibleLaw, FewAtoms μ.val ((sector '' D \ {0}).ncard + 1) ∧ Window μ ε ∧
-      ∃ ν : (ℕ → unitInterval) → AdmissibleLaw, Continuous ν ∧
-        IsClosedEmbedding (fun y ↦ compactShape (ν y)) ∧
-        ∀ y, Window (ν y) ε ∧ NoFiniteLaw (limitShape (ν y)) ∧
-          ∀ v ∈ D, FPP.radius (limitShape μ) v = FPP.radius (limitShape (ν y)) v :=
-  finite_agreement hD hε
+/-- The points of the boundary of `[-1,1]²` with coordinates in `n⁻¹ℤ`, given by numerators. -/
+abbrev Grid (n : ℕ) := {p : Icc (-(n : ℤ)) (n : ℤ) × Icc (-(n : ℤ)) (n : ℤ) //
+  max |p.1.val| |p.2.val| = (n : ℤ)}
 
-open FPP.Lattice FPP.Interpolation FPP.Exclusion Set Metric in
-theorem infiniteSupport :
-    IsCompact body ∧ Convex ℝ body ∧ body = limitShape law ∧
-    (∀ᵐ t ∂law.val.toMeasure, t ∈ Icc (1:ℝ≥0) 2 ∧ ∃ q : ℚ, (q:ℝ) = t) ∧
-    (∀ᵐ w ∂field law.val, ShapeInclusions body w) ∧
-    (∀ (ν : ProbabilityMeasure ℝ≥0) (k : ℕ), FewAtoms ν k →
-      ∀ᵐ w ∂field ν, ¬ShapeInclusions body w) ∧
-    ∀ ε : ℚ, ∀ hε : 0 < ε,
-      valid (approximateLaw ε hε) 1 ∧
-      tvDist law.val.toMeasure (edgeLaw (X (approximateLaw ε hε))).val.toMeasure < (ε:ℝ) ∧
-      (rationalHull (approximateBody ε hε)).Nonempty ∧
-      hausdorffDist (rationalHull (approximateBody ε hε)) body < (ε:ℝ) :=
-  computable_infinite_support
+/-- The bound from the mean passage time to `z` in the box of radius `b`, with corrections for
+the direction and the discretization. -/
+def upperCandidate (c : Counts n) (p : Grid n) (g : Vertex × ℕ) : ℚ :=
+  let z := g.1
+  let b := g.2
+  let d (x y : ℤ) := |(x : ℚ) / n - (size z : ℚ)⁻¹ * y|
+  expectation c (boxEdges b) (fun s => boxTime b z (extend (boxEdges b) s)) / size z +
+    1458 * max (d p.1.1.val z.1) (d p.1.2.val z.2) +
+    (1 + 2 * 1458) * (4 * b * (2 * b + 1) : ℕ) / n
 
-open FPP.Lattice FPP.Lattice.Examples Set in
-theorem threeGauges {a b c : ℝ}
-    (ha : a ∈ Icc ((2:ℝ)⁻¹^78) ((2:ℝ)⁻¹^76))
-    (hb : b ∈ Icc ((2:ℝ)⁻¹^106) ((2:ℝ)⁻¹^102))
-    (hc : c ∈ Icc ((2:ℝ)⁻¹^110) ((2:ℝ)⁻¹^109)) :
-    (∃ x ∈ Icc left right, FewAtoms (inputLaw x).val 2 ∧
-      (∀ᵐ t ∂(inputLaw x).val.toMeasure, t ∈ Icc 1 2) ∧ realizes (inputLaw x) a b c) ∧
-    (∃ x ∈ Icc left right, SmoothDensity (inputSmooth x).val 2 ∧ realizes (inputSmooth x) a b c) :=
-  explicit_box ha hb hc
+/-- The upper bound at a grid point: the least candidate with a box of radius at most `n`. -/
+def upper (c : Counts n) (p : Grid n) : ℚ :=
+  (insert 1458 (((box n ×ˢ Finset.range (n + 1)).filter fun g =>
+    0 < size g.1 ∧ size g.1 + 2 ≤ g.2).image (upperCandidate c p))).min'
+      (Finset.insert_nonempty _ _)
 
-open FPP FPP.Lattice FPP.Lattice.Examples in
-theorem levelOne (K : Set Plane) : test K 0 = firstMax K / 1458 :=
-  first_evaluation K
+/-! ### The tests: lower bounds for the time constant -/
 
-open FPP FPP.Lattice in
-theorem extendedMoment {K : Set Plane} (hk : IsCompact K) (hc : Convex ℝ K) (ho : 0 ∈ interior K) :
-    Tendsto (fun k ↦ ENNReal.ofReal (test K k)) atTop
-      (𝓝 (⨆ k, ENNReal.ofReal (test K k))) ∧
-    (⨆ k, ENNReal.ofReal (test K k)) = optimalScale K ∧
-    (optimalScale K ≠ ⊤ → ∃ ν : AdmissibleLaw,
-      (∀ᵐ w ∂field ν.val, ShapeInclusions K w) ∧ (momentScale ν.val : ℝ≥0∞) = optimalScale K) :=
-  extended_moment hk hc ho
+/-- The vertices within `H * l` of the starting cell `[0, l)²`. -/
+def window (H l : ℕ) : Finset Vertex :=
+  let s := Finset.Ico (-(H : ℤ) * l) ((l : ℤ) + (H : ℤ) * l)
+  s ×ˢ s
 
-open FPP FPP.Lattice Set in
-theorem recovery {K : Set Plane} (hk : IsCompact K) (hc : Convex ℝ K) (ho : 0 ∈ interior K)
-    (hb : BddAbove (range (phi K))) :
-    Tendsto (selectedLaw K ∘ recoveryIndex K) atTop (𝓝 (recoveredLaw K)) ∧
-    ∃ ν : AdmissibleLaw, ν.val = recoveredLaw K ∧ limitShape ν = K ∧
-      (momentScale ν.val:ℝ) = sInf (realizingMoments K) ∧
-      ∀ᵐ w ∂field ν.val, ShapeInclusions K w :=
-  recoveredLaw_spec hk hc ho hb
+/-- Some path from the starting cell to distance `H * l` is faster than the linear functional `q`
+predicts, up to the error `1/j` per unit of length. -/
+def fastCrossing (q : ℚ × ℚ) (j H l : ℕ) (w : Bond → ℚ) : Bool :=
+  decide (∃ x ∈ window 0 l, ∃ y ∈ window H l, size (y - x) = H * l ∧
+    ∃ r ∈ paths (window H l) x y, (r.map w).sum ≤
+      q.1 * (y - x).1 + q.2 * (y - x).2 + 1 / (j : ℚ) * (H * l : ℕ))
 
-open FPP FPP.Lattice FPP.Lattice.PolyEval FPP.Exclusion in
-theorem polarEstimate (S : Finset (ℚ × ℚ)) (h : (0 : Plane) ∈ interior (rationalHull S))
-    (r ε : ℚ) (hr : 0 < r) (hε : 0 < ε) :
-    |budgetDistance (rationalHull S) (r : ℝ).toNNReal - estimate S r ε hr hε| < ε :=
-  estimate_spec S h r ε hr hε
+def fastProbability (c : Counts n) (q : ℚ × ℚ) (j H l : ℕ) : ℚ :=
+  let S := (window H l ×ˢ window H l).image fun p => s(p.1, p.2)
+  expectation c S fun s => if fastCrossing q j H l (extend S s) then 1 else 0
 
-open FPP.Lattice Set in
-theorem finiteDensity :
-    range compactShape ⊆ closure (compactShape '' {ρ : AdmissibleLaw | ∃ k, FewAtoms ρ.val k}) :=
-  finite_shapes_dense
+/-- The bound for the probability of a fast crossing that excludes fast paths at large scales. -/
+def crossingBound (q : ℚ × ℚ) (H j : ℕ) : ℚ :=
+  ((4 * (((2 * H + 3) ^ 2 : ℕ) : ℚ))⁻¹) ^
+    ⌈2 * (|q.1| + |q.2| + 1 / (j : ℚ)) * ((2 * H + 3 : ℕ) ^ 2 : ℕ) / (1 / (j : ℚ))⌉₊
 
-open FPP FPP.Lattice FPP.Interpolation Set in
-theorem almostSureAgreement {D : Set Direction} (hD : D.Finite) {ε : ℝ} (hε : 0 < ε) :
-    ∃ μ : AdmissibleLaw, FewAtoms μ.val ((sector '' D \ {0}).ncard + 1) ∧ Window μ ε ∧
-      (∀ᵐ w ∂field μ.val, ShapeInclusions (limitShape μ) w) ∧
-      ∃ ν : (ℕ → unitInterval) → AdmissibleLaw, Continuous ν ∧
-        IsClosedEmbedding (fun y ↦ compactShape (ν y)) ∧
-        ∀ y, Window (ν y) ε ∧
-          (∀ᵐ w ∂field (ν y).val, ShapeInclusions (limitShape (ν y)) w) ∧
-          (∀ ρ : ProbabilityMeasure ℝ≥0, ∀ k : ℕ, FewAtoms ρ k →
-            ∀ᵐ w ∂field ρ, ¬ShapeInclusions (limitShape (ν y)) w) ∧
-          ∀ v ∈ D, FPP.radius (limitShape μ) v = FPP.radius (limitShape (ν y)) v :=
-  finite_agreement_ae hD hε
+/-- The parameters `1, …, n` of the lower bounds. -/
+def stages (n : ℕ) : Finset ℕ := Finset.Icc 1 n
 
-open FPP.Exclusion Set in
-theorem rationalMasses (ε : ℚ) (hε : 0 < ε) :
-    (∀ v ∈ approximateMasses ε hε, v.1 ∈ Icc (1:ℚ) 2 ∧ 0 < v.2) ∧
-    (∑ v ∈ approximateMasses ε hε, v.2) = 1 ∧
-    ∀ S : Set ℝ≥0, MeasurableSet S →
-      |(law.val S : ℝ) - ∑ v ∈ approximateMasses ε hε,
-        S.indicator (fun _ ↦ (v.2:ℝ)) (v.1:ℝ).toNNReal| < (ε:ℝ)/2 :=
-  approximateMasses_spec ε hε
+/-- Some choice of the parameters `j`, `H`, `l` certifies the functional `q`. -/
+def passes (c : Counts n) (q : ℚ × ℚ) : Bool :=
+  decide (∃ j ∈ stages n, ∃ H ∈ stages n, ∃ l ∈ stages n, H * l ≤ n ∧
+    4 * (|q.1| + |q.2|) ≤ 1 / (j : ℚ) * H ∧ fastProbability c q j H l < crossingBound q H j)
 
-end ProofAtlas.Checkpoints
+/-- The linear functionals certified at level `n` as lower bounds for the time constant. -/
+def certified (c : Counts n) : Finset (ℚ × ℚ) :=
+  let Q := ((Finset.Icc (-((n : ℤ) ^ 2)) ((n : ℤ) ^ 2)) ×ˢ stages n).image
+    fun p => (p.1 : ℚ) / p.2
+  (Q ×ˢ Q).filter fun q => q ≠ 0 ∧ q.1.den ≤ n ∧ q.2.den ≤ n ∧ |q.1| + |q.2| ≤ 1458 ∧
+    4 * (|q.1| + |q.2|) ≤ n ∧ passes c q
+
+/-- The lower bound at a grid point: the largest value of a certified functional, or zero. -/
+def lower (c : Counts n) (p : Grid n) : ℚ :=
+  (insert 0 (certified c)).sup' (Finset.insert_nonempty _ _) fun q =>
+    q.1 * ((p.1.1.val : ℚ) / n) + q.2 * ((p.1.2.val : ℚ) / n)
+
+/-! ### The tests: linear forms
+
+For a law of level `n` with bounds `L ≤ U`, the vectors below are `a - b` for the vertices
+`(a, b)` of the polytope `a, b ≥ 0`, `∑ v, (a v + b v) ≤ n`, `∑ v, (U v * a v - L v * b v) ≤ 1`.
+A coordinate of `a` or `b` is given by a pair in `Bool × Grid n`, with `true` for `a`. -/
+
+/-- `n` times the coefficient in the second constraint, minus one. -/
+def slope (c : Counts n) (i : Bool × Grid n) : ℚ :=
+  n * (if i.1 then upper c i.2 else -lower c i.2) - 1
+
+/-- The contribution of the coordinate `i` with the value `a` to the vector `a - b`. -/
+def spike (i : Bool × Grid n) (a : ℚ) (v : Grid n) : ℚ :=
+  if v = i.2 then (if i.1 then a else -a) else 0
+
+/-- The vertex zero, the vertices with one positive coordinate and those with two. Index pairs
+that give no vertex with two positive coordinates contribute zero. -/
+def testForm (c : Counts n) : Option ((Bool × Grid n) × Option (Bool × Grid n)) → Grid n → ℚ
+  | none => fun _ => 0
+  | some (i, none) => spike i (if 0 < slope c i then n / (slope c i + 1) else n)
+  | some (i, some j) =>
+    let w := slope c i
+    let v := slope c j
+    if 0 < w ∧ v < 0 then
+      fun x => spike i (n * (-v) / (w - v)) x + spike j (n * w / (w - v)) x
+    else fun _ => 0
+
+/-- The largest `a ≥ 0` for which `a • v` belongs to `K`. -/
+def radius (K : Set Plane) (v : Plane) : ℝ := sSup {a : ℝ | 0 ≤ a ∧ a • v ∈ K}
+
+/-- The value of a linear form at the reciprocal radii of `K`. -/
+def evaluate (K : Set Plane) (z : Grid n → ℚ) : ℝ :=
+  ∑ v, (z v : ℝ) / radius K ((v.1.1.val : ℝ) / n, (v.1.2.val : ℝ) / n)
+
+/-- The test of level `k + 1`: the minimum over the laws of that level of the maximum of the linear
+forms at the reciprocal radii of `K`. -/
+def test (K : Set Plane) (k : ℕ) : ℝ :=
+  ⨅ c : levelLaws (k + 1), ⨆ t, evaluate K (testForm c.val t)
+
+/-! ### Prescribed radii -/
+
+/-- The points with `ℓ¹` norm one between the diagonal (`s = 0`) and the horizontal axis
+(`s = 1`). They represent all directions up to the symmetries of the lattice. -/
+def sectorPoint (s : ℝ) : Plane := ((1 + s) / 2, (1 - s) / 2)
+
+/-- The law is concentrated on a set of at most `k` points. -/
+def AtMostPoints (ν : ProbabilityMeasure ℝ≥0) (k : ℕ) : Prop :=
+  ∃ S : Finset ℝ≥0, S.card ≤ k ∧ ∀ᵐ t ∂(ν : Measure ℝ≥0), t ∈ S
+
+/-- The law has a smooth density on the real line with support in `[1, 1 + ε]`. -/
+def HasSmoothDensity (ν : ProbabilityMeasure ℝ≥0) (ε : ℝ) : Prop :=
+  ∃ g : ℝ → ℝ, ContDiff ℝ ∞ g ∧ (∀ x, 0 ≤ g x) ∧ tsupport g ⊆ Icc 1 (1 + ε) ∧
+    (ν : Measure ℝ≥0).map NNReal.toReal = volume.withDensity fun x => ENNReal.ofReal (g x)
+
+variable {d : ℕ}
+
+/-- The law `ν` has a limit shape whose gauge, the reciprocal radius, is `y i` at `S i`. -/
+def Realizes (ν : ProbabilityMeasure ℝ≥0) (S y : Fin d → ℝ) : Prop :=
+  ∃ K, IsLimitShape ν K ∧ ∀ i, gauge K (sectorPoint (S i)) = y i
+
+/-- The gauge values realized by admissible laws on at most `k` points. -/
+def radialData (k : ℕ) (S : Fin d → ℝ) : Set (Fin d → ℝ) :=
+  {y | ∃ ν, AtMostPoints ν k ∧ Realizes ν S y}
+
+/-! ### The results -/
+
+/-- **The shape theorem.** Every admissible law has exactly one compact limit shape. It is convex
+and contains the origin in its interior. -/
+theorem limitShape_existsUnique {ν : ProbabilityMeasure ℝ≥0} (hν : Admissible ν) :
+    ∃ K, IsLimitShape ν K ∧ Convex ℝ K ∧ 0 ∈ interior K ∧ ∀ K', IsLimitShape ν K' → K' = K :=
+  sorry
+
+/-- **The radial criterion.** A compact convex set is the limit shape of some admissible law
+exactly when the origin is an interior point and the tests are bounded. -/
+theorem radial_criterion {K : Set Plane} (hK : IsCompact K) (hc : Convex ℝ K) :
+    (∃ ν, IsLimitShape ν K) ↔ 0 ∈ interior K ∧ BddAbove (range (test K)) :=
+  sorry
+
+/-- **The least moment.** If the tests are bounded, they converge to their supremum, which is the
+least moment scale of a law with limit shape `K`. Otherwise they tend to infinity. -/
+theorem optimal_moment {K : Set Plane} (hK : IsCompact K) (hc : Convex ℝ K)
+    (h0 : 0 ∈ interior K) :
+    (BddAbove (range (test K)) → IsLeast (momentScales K) (⨆ k, test K k) ∧
+      Tendsto (test K) atTop (𝓝 (⨆ k, test K k))) ∧
+    (¬BddAbove (range (test K)) → momentScales K = ∅ ∧ Tendsto (test K) atTop atTop) :=
+  sorry
+
+/-- Every linear form in the tests has at most two nonzero coefficients. -/
+theorem tests_sparse (c : Counts n) (t) :
+    (Finset.univ.filter fun v => testForm c t v ≠ 0).card ≤ 2 :=
+  sorry
+
+/-- **The dimension of the radial data.** For `d` distinct directions in the sector, the gauge
+values realized by laws on at most `k` points form a set of Hausdorff dimension
+`min d (2k - 1)`. -/
+theorem radial_dimension {k : ℕ} (hk : 0 < k) {S : Fin d → ℝ} (hS : ∀ i, S i ∈ Icc (0 : ℝ) 1)
+    (hi : Function.Injective S) :
+    dimH (radialData k S) = min (d : ℝ≥0∞) ((2 * k - 1 : ℕ) : ℝ≥0∞) :=
+  sorry
+
+/-- **Independent radii.** For `d ≤ 2k - 1` distinct directions and `ε > 0` there is a box with
+nonempty interior in which all gauge values are realized both by a law on at most `k` points of
+`[1, 1 + ε]` and by a law with a smooth density supported in `[1, 1 + ε]`. -/
+theorem radial_box {k : ℕ} (hk : 0 < k) {S : Fin d → ℝ} (hS : ∀ i, S i ∈ Icc (0 : ℝ) 1)
+    (hi : Function.Injective S) (hd : d ≤ 2 * k - 1) {ε : ℝ} (hε : 0 < ε) :
+    ∃ a b : Fin d → ℝ, (∀ i, a i < b i) ∧ ∀ y ∈ Icc a b,
+      (∃ ν, AtMostPoints ν k ∧ (∀ᵐ t : ℝ≥0 ∂(ν : Measure ℝ≥0), (t : ℝ) ∈ Icc 1 (1 + ε)) ∧
+        Realizes ν S y) ∧
+      ∃ ν, HasSmoothDensity ν ε ∧ Realizes ν S y :=
+  sorry
+
+/-- **Infinite interpolation.** Let `1 ≥ s 0 > s 1 > ⋯` tend to `r ≥ 0` and let `ε > 0`. There are
+closed intervals of positive length in `(1, 1 + ε)` such that any choice of values `y j` in them is
+the sequence of gauge values at the directions `s j` of one limit shape. The gauge is one exactly
+at the directions from `0` to `r`. The law is supported in `[1, 1 + ε]` and depends continuously on
+`y`, and the shapes form a closed copy of the product of the intervals, a Hilbert cube. -/
+theorem infinite_interpolation {s : ℕ → ℝ} {r ε : ℝ} (hs : s 0 ≤ 1) (ha : StrictAnti s)
+    (hr : Tendsto s atTop (𝓝 r)) (h0 : 0 ≤ r) (hε : 0 < ε) :
+    ∃ lo hi : ℕ → ℝ, (∀ j, 1 < lo j ∧ lo j < hi j ∧ hi j < 1 + ε) ∧
+      ∃ (ν : (∀ j, Icc (lo j) (hi j)) → ProbabilityMeasure ℝ≥0)
+        (K : (∀ j, Icc (lo j) (hi j)) → NonemptyCompacts Plane),
+        Continuous ν ∧ IsClosedEmbedding K ∧ ∀ y, IsLimitShape (ν y) (K y) ∧
+          (∀ᵐ t : ℝ≥0 ∂(ν y : Measure ℝ≥0), (t : ℝ) ∈ Icc 1 (1 + ε)) ∧
+          (∀ j, gauge (K y : Set Plane) (sectorPoint (s j)) = y j) ∧
+          ∀ t ∈ Icc (0 : ℝ) 1, gauge (K y : Set Plane) (sectorPoint t) = 1 ↔ t ≤ r :=
+  sorry
+
+/-- **A shape that needs infinite support.** Some law concentrated on rational numbers in `[1, 2]`
+has a limit shape `K` such that, for every finitely supported law, admissible or not, the rescaled
+sets almost surely do not converge to `K`. -/
+theorem infinite_support :
+    ∃ (ν : ProbabilityMeasure ℝ≥0) (K : Set Plane), IsLimitShape ν K ∧
+      (∀ᵐ t ∂(ν : Measure ℝ≥0), t ∈ Icc (1 : ℝ≥0) 2 ∧ ∃ q : ℚ, (q : ℝ) = t) ∧
+      ∀ (μ : ProbabilityMeasure ℝ≥0) (k : ℕ), AtMostPoints μ k →
+        ∀ᵐ w ∂environment μ, ¬ConvergesTo w K :=
+  sorry
+
+end FirstPassageShapes

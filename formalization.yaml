@@ -1,191 +1,207 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: v0.4
+version: "v0.4"
+
 project:
-  name: Radial tests and interpolation for planar first-passage shapes
-  description: A radial criterion and interpolation theorems for planar first-passage percolation.
-  authors:
-  - Wentao Li
-  responsible_maintainers:
-  - Wentao Li
-  license: NOASSERTION
+  name: "Limit shapes of planar first-passage percolation with independent edge times"
+  description: >-
+    In first-passage percolation the edges of the square lattice have independent random
+    times with a common law. The set of vertices reached by time t, divided by t, converges
+    to a limit shape. This formalization characterizes the compact convex sets that occur, a
+    question of Auffinger, Damron and Hanson. A set occurs exactly when the origin is an
+    interior point and an explicit sequence of finite tests on its radii is bounded. It also
+    gives the exact dimension of the radii that laws on k points can realize, interpolation
+    in infinitely many directions, and a limit shape that no finitely supported law
+    realizes. The criterion needs infinitely many tests. Whether a given set such as the
+    square occurs is not decided.
+  authors: [Wentao Li]
+  responsible_maintainers: [Wentao Li]
+  license: Apache-2.0
+
 classification:
-  arxiv:
-  - math.PR
-  msc2020:
-  - 60K35
+  arxiv: [math.PR]
+  msc2020: [60K35, 82B43, 52A10]
+
 sources:
-- title: Radial tests and interpolation for planar first-passage shapes
-  authors:
-  - Wentao Li
-  - ChatGPT (OpenAI)
-  type: preprint
-  relationship: formalizes
-  location: https://github.com/VictorLiwentao/proofatlas-research-notes/blob/80a4dcf191c5ddde409642495ace6a82e4e6af53/problems/326/fpp-shapes.pdf
+  - title: "Radial tests and interpolation for planar first-passage shapes"
+    authors: [Wentao Li, ChatGPT (OpenAI)]
+    type: paper
+    relationship: formalizes
+    location: https://github.com/VictorLiwentao/fpp-limit-shapes/blob/2a46981008de9bff8ae16eacee31be0353b4b8b0/fpp-shapes.pdf
+    author_endorsement: participated
+    note: >-
+      Unrefereed manuscript, version 2 of December 11, 2026. Theorems 1.1 to 1.4 state the
+      results compared here.
+  - title: "50 Years of First-Passage Percolation"
+    authors: [Antonio Auffinger, Michael Damron, Jack Hanson]
+    type: paper
+    relationship: background
+    id: "doi:10.1090/ulect/068"
+    location: https://doi.org/10.1090/ulect/068
+    note: >-
+      Question (2.12) in arXiv:1511.03262v2 asks which compact convex sets are limit
+      shapes.
+  - title: "Some Limit Theorems for Percolation Processes with Necessary and Sufficient Conditions"
+    authors: [J. Theodore Cox, Richard Durrett]
+    type: paper
+    relationship: background
+    id: "doi:10.1214/aop/1176994364"
+    location: https://doi.org/10.1214/aop/1176994364
+    note: >-
+      The shape theorem under the moment condition used here.
+  - title: "Aspects of first passage percolation"
+    authors: [Harry Kesten]
+    type: paper
+    relationship: background
+    id: "doi:10.1007/BFb0074919"
+    location: https://doi.org/10.1007/BFb0074919
+    note: >-
+      Positivity of the time constant below the percolation threshold.
+  - title: "On the continuity of the time constant of first-passage percolation"
+    authors: [J. Theodore Cox, Harry Kesten]
+    type: paper
+    relationship: background
+    id: "doi:10.2307/3213056"
+    location: https://doi.org/10.2307/3213056
+    note: >-
+      Continuity under weak convergence, which gives compactness of normalized families.
+  - title: "The Shape of the Limit Set in Richardson's Growth Model"
+    authors: [Richard Durrett, Thomas M. Liggett]
+    type: paper
+    relationship: background
+    id: "doi:10.1214/aop/1176994460"
+    location: https://doi.org/10.1214/aop/1176994460
+    note: >-
+      Flat edges of the limit shape from oriented percolation.
+  - title: "Strict inequalities for the time constant in first passage percolation"
+    authors: [R. Marchand]
+    type: paper
+    relationship: background
+    id: "doi:10.1214/aoap/1031863179"
+    location: https://doi.org/10.1214/aoap/1031863179
+    note: >-
+      The exact description of the percolation cone.
+  - title: "Examples of nonpolygonal limit shapes in i.i.d. first-passage percolation and infinite coexistence in spatial growth models"
+    authors: [Michael Damron, Michael Hochman]
+    type: paper
+    relationship: background
+    id: "doi:10.1214/12-AAP864"
+    location: https://doi.org/10.1214/12-AAP864
+    note: >-
+      Earlier construction of limit shapes by moving mass near the smallest edge time.
+  - title: "Empirical Measures, Geodesic Lengths, and a Variational Formula in First-Passage Percolation"
+    authors: [Erik Bates]
+    type: paper
+    relationship: background
+    id: "arXiv:2006.12580"
+    location: https://arxiv.org/abs/2006.12580
+    note: >-
+      A variational formula for the time constant in a fixed direction.
+
+related_formalizations:
+  - id: https://github.com/VictorLiwentao/proofatlas-research-notes/tree/4d6b603af1311d59b90d7179bacdc96087a5352c/lean/ProofAtlas/FPP
+    relationship: builds-on
+    note: >-
+      The 198 proof modules of this snapshot are included without changes.
+  - id: https://github.com/LeanPool/lean-pool/tree/0bb22b9cdfa7ad511dd30d1141a1417b033e74a0/LeanPool/FPPLimitShape
+    relationship: independent
+    note: >-
+      Scott Armstrong and Ahmed Bou-Rabee. Proves existence and uniqueness of the limit
+      shape for planar first-passage percolation. The classical shape theorem among the
+      compared statements overlaps with this work.
+  - id: https://github.com/LeanPool/lean-pool/blob/0bb22b9cdfa7ad511dd30d1141a1417b033e74a0/LeanPool/FPPFluctuations.lean
+    relationship: independent
+    note: >-
+      Scott Armstrong. Fluctuations of passage times and curvature of the limit shape.
+
 status:
-  scope: Theorems 1.1–1.4 and 4.1 and the corollaries in sections 4, 6, 7 and 8, including both effective
-    constructions.
+  scope: >-
+    The eight compared theorems concern laws on [0, infinity) with finite second moment of
+    the minimum of four samples and with mass at zero below the bond percolation threshold.
+    They state existence and uniqueness of the limit shape, the radial criterion for every
+    compact convex set, the least moment of a realizing law, the sparsity of the tests, the
+    dimension of the radial data, independent radii in a box, interpolation in infinitely
+    many directions, and a shape that needs infinite support. The tests are defined by
+    finite rational computations. The criterion uses infinitely many tests and does not
+    decide whether the square occurs. The library also proves that the box in Theorem 1.2
+    can be found by an algorithm for rational data, and that the shape in Theorem 1.4 and
+    its law can be approximated effectively. Those parts are outside the comparison. The
+    percolation threshold is defined, not evaluated.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms:
-  - propext
-  - Classical.choice
-  - Quot.sound
+  axioms: [propext, Classical.choice, Quot.sound]
+
 automation:
   methods:
-  - method: agent
-    framework: OpenAI Codex
-    tool_setup: Lean 4.35.0, Mathlib, Lake Comparator, Lean kernel replay
-    prompting_notes: The user requested parallel independent audits and formal proofs of the original
-      questions.
-  notes: The manuscripts credit Wentao Li and ChatGPT. The Lean work used parallel coding agents.
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: Lean 4.35.0, Mathlib, Lake Comparator and the Lean kernel replay tool leanchecker.
+      prompting_notes: >-
+        Wentao Li requested formal proofs of the original question and parallel audits.
+    - method: agent
+      models: [Claude Opus 5.6]
+      framework: Claude Code
+      tool_setup: Lean 4.35.0, Mathlib, Lake Comparator, leanchecker and the Palomar preflight workflow.
+      prompting_notes: >-
+        Wentao Li requested a package for the Palomar Registry. The agent wrote Challenge.lean, the
+        modules Statement and Bridge that connect it to the existing library, and this metadata.
+  notes: >-
+    The manuscript credits Wentao Li and ChatGPT (OpenAI). AI agents wrote the proofs and the
+    Lean code at the request of Wentao Li.
+
 fidelity:
-  divergences: The passage-time proof derives the positivity threshold and almost sure shape theorem
-    for the given laws within Lean. Directional contact thresholds and a cubical proof of the intermediate
-    value theorem in several variables give the interpolation results.
+  divergences: >-
+    Challenge.lean defines passage times by walks in the lattice graph and calls a compact
+    set a limit shape if the usual two inclusions hold almost surely for all large times.
+    The library uses walks in growing boxes, laws normalized to have moment one, and the
+    unit ball of the time constant. Lean proves that the notions agree. Level k of the tests
+    in Lean is level k + 1 in the paper. Theorem 1.4 is stated without its effective
+    approximation, and the last sentence of Theorem 1.2 on algorithms is omitted.
+
 review:
   status: self-assessed
-  notes: The comparison fixes the theorem statements and numerical definitions listed in comparator.json.
-    All modules are audited for axioms and replayed through Solution. Challenge and Solution are
-    audited separately. They share the supporting definitions.
+  notes: >-
+    Wentao Li read the main theorem statements against the paper. The proofs were checked only by
+    Lean. The restatement in Challenge.lean was written by an AI agent, and Lean proves that it
+    follows from the library theorems. The axiom audit visits every declaration of the proof
+    modules, including private ones, and all of their dependencies. No independent mathematician
+    has reviewed the manuscript or the formalization.
+
 alignment:
+  namespace: FirstPassageShapes
   statements:
-  - source: Problem 326, Theorem 4.1
-    lean: ProofAtlas.FPP.Lattice.uniform_gap
-    module: ProofAtlas.FPP.Uniform
-    status: proved
-  - source: Problem 326, Theorem 1.1, occurrence of compact convex limit shapes
-    lean: ProofAtlas.FPP.Lattice.occurrence_criterion
-    module: ProofAtlas.FPP.Occurrence
-    status: proved
-  - source: Problem 326, Theorem 1.1, optimal moment and attainment
-    lean: ProofAtlas.FPP.Lattice.optimal_moment
-    module: ProofAtlas.FPP.Occurrence
-    status: proved
-  - source: Problem 326, generation of rational vectors
-    lean: ProofAtlas.FPP.Lattice.family
-    module: ProofAtlas.FPP.Generator
-    status: proved
-  - source: Problem 326, positivity threshold in section 2
-    lean: ProofAtlas.FPP.Lattice.positive_iff_subcritical
-    module: ProofAtlas.FPP.Sharpness
-    status: proved
-  - source: Problem 326, almost sure existence and uniqueness
-    lean: ProofAtlas.FPP.Lattice.exists_unique_limitShape
-    module: ProofAtlas.FPP.LawNorm
-    status: proved
-  - source: Problem 326, distance to the polar family, equation (4.3)
-    lean: ProofAtlas.FPP.Lattice.polar_distance_bound
-    module: ProofAtlas.FPP.PolarDistance
-    status: proved
-  - source: Problem 326, Corollary 4.2
-    lean: ProofAtlas.FPP.Lattice.windowStart_spec
-    module: ProofAtlas.FPP.FiniteBox
-    status: proved
-  - source: Problem 326, Corollary 4.3
-    lean: ProofAtlas.FPP.Lattice.computed_modulus
-    module: ProofAtlas.FPP.Modulus
-    status: proved
-  - source: Problem 326, Lemma 6.1
-    lean: ProofAtlas.FPP.Lattice.labelled_lipschitz
-    module: ProofAtlas.FPP.LabelLip
-    status: proved
-  - source: Problem 326, upper bound in Theorem 1.2
-    lean: ProofAtlas.FPP.Lattice.dimH_radialData_le
-    module: ProofAtlas.FPP.Dimension
-    status: proved
-  - source: Problem 326, dimension equality in Theorem 1.2
-    lean: ProofAtlas.FPP.Lattice.dimH_radialData
-    module: ProofAtlas.FPP.SharpDimension
-    status: proved
-  - source: Problem 326, common open box in Theorem 1.2
-    lean: ProofAtlas.FPP.Lattice.radial_box
-    module: ProofAtlas.FPP.SharpDimension
-    status: proved
-  - source: Problem 326, Theorem 1.3
-    lean: ProofAtlas.FPP.Interpolation.infinite_interpolation
-    module: ProofAtlas.FPP.InfiniteInterpolation
-    status: proved
-  - source: Problem 326, directional contact in sections 6 and 7
-    lean: ProofAtlas.FPP.Lattice.diamond_contact
-    module: ProofAtlas.FPP.ContactCriterion
-    status: proved
-  - source: Problem 326, Poincaré–Miranda in section 6
-    lean: ProofAtlas.FPP.miranda
-    module: ProofAtlas.FPP.Miranda
-    status: proved
-  - source: Problem 326, separation certificate in section 8
-    lean: ProofAtlas.FPP.Exclusion.gap_sound
-    module: ProofAtlas.FPP.StageGap
-    status: proved
-  - source: Problem 326, rational box in Theorem 1.2
-    lean: ProofAtlas.FPP.Lattice.rationalBox_spec
-    module: ProofAtlas.FPP.BoxSearch
-    status: proved
-  - source: Problem 326, reciprocal data and dimension
-    lean: ProofAtlas.FPP.Lattice.dimH_radiiData
-    module: ProofAtlas.FPP.RayRadius
-    status: proved
-  - source: Problem 326, box of radii with rational endpoints
-    lean: ProofAtlas.FPP.Lattice.rationalRadiiBox_spec
-    module: ProofAtlas.FPP.RadiusBox
-    status: proved
-  - source: Problem 326, smooth non-identification
-    lean: ProofAtlas.FPP.Lattice.smooth_nonidentification
-    module: ProofAtlas.FPP.NonIdentifiability
-    status: proved
-  - source: Problem 326, absence of polynomial identities
-    lean: ProofAtlas.FPP.Lattice.smooth_rayRadius_polynomial
-    module: ProofAtlas.FPP.NonIdentifiability
-    status: proved
-  - source: Problem 326, Theorem 1.4
-    lean: ProofAtlas.FPP.Exclusion.computable_infinite_support
-    module: ProofAtlas.FPP.InfiniteSupport
-    status: proved
-  - source: Problem 326, radial oscillation in section 7
-    lean: ProofAtlas.FPP.Interpolation.prescribed_signs
-    module: ProofAtlas.FPP.Oscillation
-    status: proved
-  - source: Problem 326, finite agreement in section 8
-    lean: ProofAtlas.FPP.Interpolation.finite_agreement
-    module: ProofAtlas.FPP.PrefixSeparation
-    status: proved
-  - source: Problem 326, example in section 9.1
-    lean: ProofAtlas.FPP.Lattice.Examples.explicit_box
-    module: ProofAtlas.FPP.ExplicitBox
-    status: proved
-  - source: Problem 326, first test level in section 9
-    lean: ProofAtlas.FPP.Lattice.Examples.first_evaluation
-    module: ProofAtlas.FPP.FirstLevel
-    status: proved
-  - source: Problem 326, extended-value identity (1.3)
-    lean: ProofAtlas.FPP.Lattice.extended_moment
-    module: ProofAtlas.FPP.ExtendedMoment
-    status: proved
-  - source: Problem 326, support functions in section 4
-    lean: ProofAtlas.FPP.Lattice.d₁_eq_support
-    module: ProofAtlas.FPP.PolarSupport
-    status: proved
-  - source: Problem 326, exact rational distance in (4.3)
-    lean: ProofAtlas.FPP.Lattice.PolyEval.distanceRat_eq
-    module: ProofAtlas.FPP.PolarEval
-    status: proved
-  - source: Problem 326, certified polar distance
-    lean: ProofAtlas.FPP.Lattice.PolyEval.estimate_spec
-    module: ProofAtlas.FPP.PolarEval
-    status: proved
-  - source: Problem 326, dyadic selection in section 5.1
-    lean: ProofAtlas.FPP.Lattice.recoveredLaw_spec
-    module: ProofAtlas.FPP.Selection
-    status: proved
-  - source: Problem 326, density in section 8
-    lean: ProofAtlas.FPP.Lattice.finite_shapes_dense
-    module: ProofAtlas.FPP.DenseShapes
-    status: proved
-  - source: Problem 326, almost-sure competitor exclusion in section 8.1
-    lean: ProofAtlas.FPP.Interpolation.finite_agreement_ae
-    module: ProofAtlas.FPP.AbsoluteSeparation
-    status: proved
-  - source: Problem 326, effective mass table in Theorem 1.4
-    lean: ProofAtlas.FPP.Exclusion.approximateMasses_spec
-    module: ProofAtlas.FPP.MassTable
-    status: proved
+    - source: "Section 1, the shape theorem"
+      lean: FirstPassageShapes.limitShape_existsUnique
+      module: Solution
+      status: proved
+      note: A classical theorem that confirms the definition of a limit shape.
+    - source: "Theorem 1.1, criterion"
+      lean: FirstPassageShapes.radial_criterion
+      module: Solution
+      status: proved
+    - source: "Theorem 1.1, equation (1.3)"
+      lean: FirstPassageShapes.optimal_moment
+      module: Solution
+      status: proved
+      note: The two cases of the extended value are stated separately.
+    - source: "Theorem 1.1, form of the tests"
+      lean: FirstPassageShapes.tests_sparse
+      module: Solution
+      status: proved
+    - source: "Theorem 1.2, dimension"
+      lean: FirstPassageShapes.radial_dimension
+      module: Solution
+      status: proved
+    - source: "Theorem 1.2, box"
+      lean: FirstPassageShapes.radial_box
+      module: Solution
+      status: proved
+      note: The algorithm for rational data is not part of this statement.
+    - source: "Theorem 1.3"
+      lean: FirstPassageShapes.infinite_interpolation
+      module: Solution
+      status: proved
+    - source: "Theorem 1.4"
+      lean: FirstPassageShapes.infinite_support
+      module: Solution
+      status: proved
+      note: The effective approximation is not part of this statement.

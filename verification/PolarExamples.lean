@@ -1,4 +1,6 @@
-import ProofAtlas.FPP.PolarEval
+module
+
+public meta import ProofAtlas.FPP.PolarEval
 
 /-!
 # Level-one checks of the rational polar distance in §4.3

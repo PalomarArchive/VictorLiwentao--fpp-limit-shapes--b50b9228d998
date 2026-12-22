@@ -1,198 +1,202 @@
-import ProofAtlas.FPP.AbsoluteSeparation
-import ProofAtlas.FPP.AlmostLower
-import ProofAtlas.FPP.AlmostUpper
-import ProofAtlas.FPP.Animal
-import ProofAtlas.FPP.AtomData
-import ProofAtlas.FPP.AtomDistance
-import ProofAtlas.FPP.AtomNet
-import ProofAtlas.FPP.AtomRows
-import ProofAtlas.FPP.Atoms
-import ProofAtlas.FPP.AvoidingCube
-import ProofAtlas.FPP.BinCounts
-import ProofAtlas.FPP.BlockEvent
-import ProofAtlas.FPP.BoxCertificate
-import ProofAtlas.FPP.BoxSearch
-import ProofAtlas.FPP.BoxStage
-import ProofAtlas.FPP.CellIndependence
-import ProofAtlas.FPP.Cells
-import ProofAtlas.FPP.Certificate
-import ProofAtlas.FPP.Cluster
-import ProofAtlas.FPP.Coin
-import ProofAtlas.FPP.CoinBounds
-import ProofAtlas.FPP.CoinPolygon
-import ProofAtlas.FPP.ColoredFailure
-import ProofAtlas.FPP.CompactAtoms
-import ProofAtlas.FPP.CompactTests
-import ProofAtlas.FPP.CompactifiedMoments
-import ProofAtlas.FPP.Comparison
-import ProofAtlas.FPP.Computed
-import ProofAtlas.FPP.Cone
-import ProofAtlas.FPP.Constant
-import ProofAtlas.FPP.Contact
-import ProofAtlas.FPP.ContactCriterion
-import ProofAtlas.FPP.ContactLower
-import ProofAtlas.FPP.Contour
-import ProofAtlas.FPP.Corridors
-import ProofAtlas.FPP.CostStability
-import ProofAtlas.FPP.Counting
-import ProofAtlas.FPP.CoupledLimit
-import ProofAtlas.FPP.Coupling
-import ProofAtlas.FPP.Crossing
-import ProofAtlas.FPP.CrossingEvents
-import ProofAtlas.FPP.Cubical
-import ProofAtlas.FPP.CutLines
-import ProofAtlas.FPP.Cylinder
-import ProofAtlas.FPP.DenseShapes
-import ProofAtlas.FPP.Detours
-import ProofAtlas.FPP.Diagonal
-import ProofAtlas.FPP.Dimension
-import ProofAtlas.FPP.DirectedIntersection
-import ProofAtlas.FPP.Directions
-import ProofAtlas.FPP.Dyadic
-import ProofAtlas.FPP.DyadicSelection
-import ProofAtlas.FPP.EdgeFunction
-import ProofAtlas.FPP.EndLaw
-import ProofAtlas.FPP.Endpoint
-import ProofAtlas.FPP.Enumeration
-import ProofAtlas.FPP.ExplicitBox
-import ProofAtlas.FPP.ExplicitLower
-import ProofAtlas.FPP.Exponential
-import ProofAtlas.FPP.ExtendedMoment
-import ProofAtlas.FPP.Exterior
-import ProofAtlas.FPP.FaceValues
-import ProofAtlas.FPP.FiniteBox
-import ProofAtlas.FPP.FiniteLayers
-import ProofAtlas.FPP.FirstLevel
-import ProofAtlas.FPP.Forms
-import ProofAtlas.FPP.ForwardMesh
-import ProofAtlas.FPP.Gain
-import ProofAtlas.FPP.Generator
-import ProofAtlas.FPP.GridCover
-import ProofAtlas.FPP.GridCrossing
-import ProofAtlas.FPP.HighMesh
-import ProofAtlas.FPP.InfiniteInterpolation
-import ProofAtlas.FPP.InfiniteSupport
-import ProofAtlas.FPP.Interior
-import ProofAtlas.FPP.Inverse
-import ProofAtlas.FPP.Junction
-import ProofAtlas.FPP.Kesten
-import ProofAtlas.FPP.LabelLip
-import ProofAtlas.FPP.Labels
-import ProofAtlas.FPP.LastVisits
-import ProofAtlas.FPP.LawNorm
-import ProofAtlas.FPP.LayerBounds
-import ProofAtlas.FPP.LayerContinuity
-import ProofAtlas.FPP.LayerFaces
-import ProofAtlas.FPP.LayerFit
-import ProofAtlas.FPP.LayerMetric
-import ProofAtlas.FPP.LayerPlan
-import ProofAtlas.FPP.LayerResponse
-import ProofAtlas.FPP.LayerSlots
-import ProofAtlas.FPP.Layers
-import ProofAtlas.FPP.LocalSum
-import ProofAtlas.FPP.LongForward
-import ProofAtlas.FPP.Lower
-import ProofAtlas.FPP.LowerAlgorithm
-import ProofAtlas.FPP.Marks
-import ProofAtlas.FPP.MassTable
-import ProofAtlas.FPP.MeshColor
-import ProofAtlas.FPP.Miranda
-import ProofAtlas.FPP.Modulus
-import ProofAtlas.FPP.Noise
-import ProofAtlas.FPP.NoiseDensity
-import ProofAtlas.FPP.NoisyBox
-import ProofAtlas.FPP.NonIdentifiability
-import ProofAtlas.FPP.Occurrence
-import ProofAtlas.FPP.OpenBox
-import ProofAtlas.FPP.Oriented
-import ProofAtlas.FPP.Oscillation
-import ProofAtlas.FPP.Overlay
-import ProofAtlas.FPP.Parity
-import ProofAtlas.FPP.PathTilt
-import ProofAtlas.FPP.Paths
-import ProofAtlas.FPP.Peierls
-import ProofAtlas.FPP.Percolation
-import ProofAtlas.FPP.Persistence
-import ProofAtlas.FPP.Pivotal
-import ProofAtlas.FPP.PlanSequence
-import ProofAtlas.FPP.Polar
-import ProofAtlas.FPP.PolarDistance
-import ProofAtlas.FPP.PolarEval
-import ProofAtlas.FPP.PolarSupport
-import ProofAtlas.FPP.PolarVertices
-import ProofAtlas.FPP.PolygonInterior
-import ProofAtlas.FPP.PolygonMetric
-import ProofAtlas.FPP.PositiveFlux
-import ProofAtlas.FPP.PrefixMatch
-import ProofAtlas.FPP.PrefixSeparation
-import ProofAtlas.FPP.Radial
-import ProofAtlas.FPP.RadiusBox
-import ProofAtlas.FPP.Rational
-import ProofAtlas.FPP.RationalEval
-import ProofAtlas.FPP.RationalLayers
-import ProofAtlas.FPP.RayAlmostSure
-import ProofAtlas.FPP.RayBlocks
-import ProofAtlas.FPP.RayLimit
-import ProofAtlas.FPP.RayRadius
-import ProofAtlas.FPP.Rectangle
-import ProofAtlas.FPP.Resampling
-import ProofAtlas.FPP.Response
-import ProofAtlas.FPP.RestoreAtoms
-import ProofAtlas.FPP.RightConvergence
-import ProofAtlas.FPP.RightLimit
-import ProofAtlas.FPP.RightUpper
-import ProofAtlas.FPP.Rounding
-import ProofAtlas.FPP.Row
-import ProofAtlas.FPP.RowTail
-import ProofAtlas.FPP.Scales
-import ProofAtlas.FPP.Scaling
-import ProofAtlas.FPP.Search
-import ProofAtlas.FPP.Sector
-import ProofAtlas.FPP.SelectLimit
-import ProofAtlas.FPP.SelectRow
-import ProofAtlas.FPP.Selection
-import ProofAtlas.FPP.Shape
-import ProofAtlas.FPP.ShapeInclusions
-import ProofAtlas.FPP.ShapeScaling
-import ProofAtlas.FPP.SharpDimension
-import ProofAtlas.FPP.Sharpness
-import ProofAtlas.FPP.SlotOrder
-import ProofAtlas.FPP.Sparse
-import ProofAtlas.FPP.SprinkleLaw
-import ProofAtlas.FPP.Sprinkling
-import ProofAtlas.FPP.Square
-import ProofAtlas.FPP.SquareSupport
-import ProofAtlas.FPP.StageApprox
-import ProofAtlas.FPP.StageAvoidance
-import ProofAtlas.FPP.StageCuts
-import ProofAtlas.FPP.StageGap
-import ProofAtlas.FPP.StageLimit
-import ProofAtlas.FPP.StageMeasure
-import ProofAtlas.FPP.StagePolygon
-import ProofAtlas.FPP.StageProfile
-import ProofAtlas.FPP.StageRows
-import ProofAtlas.FPP.StageSearch
-import ProofAtlas.FPP.StageSupply
-import ProofAtlas.FPP.StageTV
-import ProofAtlas.FPP.Stages
-import ProofAtlas.FPP.StrictThreshold
-import ProofAtlas.FPP.Strip
-import ProofAtlas.FPP.StripCuts
-import ProofAtlas.FPP.Subcritical
-import ProofAtlas.FPP.Support
-import ProofAtlas.FPP.Symmetry
-import ProofAtlas.FPP.Tables
-import ProofAtlas.FPP.ThresholdAxis
-import ProofAtlas.FPP.ThresholdLip
-import ProofAtlas.FPP.Thresholds
-import ProofAtlas.FPP.Tilt
-import ProofAtlas.FPP.TimeConstant
-import ProofAtlas.FPP.TinyCertificate
-import ProofAtlas.FPP.TopLaw
-import ProofAtlas.FPP.TruncatedFit
-import ProofAtlas.FPP.Tube
-import ProofAtlas.FPP.TubeLimit
-import ProofAtlas.FPP.TwoPoint
-import ProofAtlas.FPP.Uniform
-import ProofAtlas.FPP.Upper
-import ProofAtlas.FPP.UpperRat
+module
+
+public import ProofAtlas.FPP.AbsoluteSeparation
+public import ProofAtlas.FPP.AlmostLower
+public import ProofAtlas.FPP.AlmostUpper
+public import ProofAtlas.FPP.Animal
+public import ProofAtlas.FPP.AtomData
+public import ProofAtlas.FPP.AtomDistance
+public import ProofAtlas.FPP.AtomNet
+public import ProofAtlas.FPP.AtomRows
+public import ProofAtlas.FPP.Atoms
+public import ProofAtlas.FPP.AvoidingCube
+public import ProofAtlas.FPP.BinCounts
+public import ProofAtlas.FPP.BlockEvent
+public import ProofAtlas.FPP.BoxCertificate
+public import ProofAtlas.FPP.BoxSearch
+public import ProofAtlas.FPP.BoxStage
+public import ProofAtlas.FPP.Bridge
+public import ProofAtlas.FPP.CellIndependence
+public import ProofAtlas.FPP.Cells
+public import ProofAtlas.FPP.Certificate
+public import ProofAtlas.FPP.Cluster
+public import ProofAtlas.FPP.Coin
+public import ProofAtlas.FPP.CoinBounds
+public import ProofAtlas.FPP.CoinPolygon
+public import ProofAtlas.FPP.ColoredFailure
+public import ProofAtlas.FPP.CompactAtoms
+public import ProofAtlas.FPP.CompactTests
+public import ProofAtlas.FPP.CompactifiedMoments
+public import ProofAtlas.FPP.Comparison
+public import ProofAtlas.FPP.Computed
+public import ProofAtlas.FPP.Cone
+public import ProofAtlas.FPP.Constant
+public import ProofAtlas.FPP.Contact
+public import ProofAtlas.FPP.ContactCriterion
+public import ProofAtlas.FPP.ContactLower
+public import ProofAtlas.FPP.Contour
+public import ProofAtlas.FPP.Corridors
+public import ProofAtlas.FPP.CostStability
+public import ProofAtlas.FPP.Counting
+public import ProofAtlas.FPP.CoupledLimit
+public import ProofAtlas.FPP.Coupling
+public import ProofAtlas.FPP.Crossing
+public import ProofAtlas.FPP.CrossingEvents
+public import ProofAtlas.FPP.Cubical
+public import ProofAtlas.FPP.CutLines
+public import ProofAtlas.FPP.Cylinder
+public import ProofAtlas.FPP.DenseShapes
+public import ProofAtlas.FPP.Detours
+public import ProofAtlas.FPP.Diagonal
+public import ProofAtlas.FPP.Dimension
+public import ProofAtlas.FPP.DirectedIntersection
+public import ProofAtlas.FPP.Directions
+public import ProofAtlas.FPP.Dyadic
+public import ProofAtlas.FPP.DyadicSelection
+public import ProofAtlas.FPP.EdgeFunction
+public import ProofAtlas.FPP.EndLaw
+public import ProofAtlas.FPP.Endpoint
+public import ProofAtlas.FPP.Enumeration
+public import ProofAtlas.FPP.ExplicitBox
+public import ProofAtlas.FPP.ExplicitLower
+public import ProofAtlas.FPP.Exponential
+public import ProofAtlas.FPP.ExtendedMoment
+public import ProofAtlas.FPP.Exterior
+public import ProofAtlas.FPP.FaceValues
+public import ProofAtlas.FPP.FiniteBox
+public import ProofAtlas.FPP.FiniteLayers
+public import ProofAtlas.FPP.FirstLevel
+public import ProofAtlas.FPP.Forms
+public import ProofAtlas.FPP.ForwardMesh
+public import ProofAtlas.FPP.Gain
+public import ProofAtlas.FPP.Generator
+public import ProofAtlas.FPP.GridCover
+public import ProofAtlas.FPP.GridCrossing
+public import ProofAtlas.FPP.HighMesh
+public import ProofAtlas.FPP.InfiniteInterpolation
+public import ProofAtlas.FPP.InfiniteSupport
+public import ProofAtlas.FPP.Interior
+public import ProofAtlas.FPP.Inverse
+public import ProofAtlas.FPP.Junction
+public import ProofAtlas.FPP.Kesten
+public import ProofAtlas.FPP.LabelLip
+public import ProofAtlas.FPP.Labels
+public import ProofAtlas.FPP.LastVisits
+public import ProofAtlas.FPP.LawNorm
+public import ProofAtlas.FPP.LayerBounds
+public import ProofAtlas.FPP.LayerContinuity
+public import ProofAtlas.FPP.LayerFaces
+public import ProofAtlas.FPP.LayerFit
+public import ProofAtlas.FPP.LayerMetric
+public import ProofAtlas.FPP.LayerPlan
+public import ProofAtlas.FPP.LayerResponse
+public import ProofAtlas.FPP.LayerSlots
+public import ProofAtlas.FPP.Layers
+public import ProofAtlas.FPP.LocalSum
+public import ProofAtlas.FPP.LongForward
+public import ProofAtlas.FPP.Lower
+public import ProofAtlas.FPP.LowerAlgorithm
+public import ProofAtlas.FPP.Marks
+public import ProofAtlas.FPP.MassTable
+public import ProofAtlas.FPP.MeshColor
+public import ProofAtlas.FPP.Miranda
+public import ProofAtlas.FPP.Modulus
+public import ProofAtlas.FPP.Noise
+public import ProofAtlas.FPP.NoiseDensity
+public import ProofAtlas.FPP.NoisyBox
+public import ProofAtlas.FPP.NonIdentifiability
+public import ProofAtlas.FPP.Occurrence
+public import ProofAtlas.FPP.OpenBox
+public import ProofAtlas.FPP.Oriented
+public import ProofAtlas.FPP.Oscillation
+public import ProofAtlas.FPP.Overlay
+public import ProofAtlas.FPP.Parity
+public import ProofAtlas.FPP.PathTilt
+public import ProofAtlas.FPP.Paths
+public import ProofAtlas.FPP.Peierls
+public import ProofAtlas.FPP.Percolation
+public import ProofAtlas.FPP.Persistence
+public import ProofAtlas.FPP.Pivotal
+public import ProofAtlas.FPP.PlanSequence
+public import ProofAtlas.FPP.Polar
+public import ProofAtlas.FPP.PolarDistance
+public import ProofAtlas.FPP.PolarEval
+public import ProofAtlas.FPP.PolarSupport
+public import ProofAtlas.FPP.PolarVertices
+public import ProofAtlas.FPP.PolygonInterior
+public import ProofAtlas.FPP.PolygonMetric
+public import ProofAtlas.FPP.PositiveFlux
+public import ProofAtlas.FPP.PrefixMatch
+public import ProofAtlas.FPP.PrefixSeparation
+public import ProofAtlas.FPP.Radial
+public import ProofAtlas.FPP.RadiusBox
+public import ProofAtlas.FPP.Rational
+public import ProofAtlas.FPP.RationalEval
+public import ProofAtlas.FPP.RationalLayers
+public import ProofAtlas.FPP.RayAlmostSure
+public import ProofAtlas.FPP.RayBlocks
+public import ProofAtlas.FPP.RayLimit
+public import ProofAtlas.FPP.RayRadius
+public import ProofAtlas.FPP.Rectangle
+public import ProofAtlas.FPP.Resampling
+public import ProofAtlas.FPP.Response
+public import ProofAtlas.FPP.RestoreAtoms
+public import ProofAtlas.FPP.RightConvergence
+public import ProofAtlas.FPP.RightLimit
+public import ProofAtlas.FPP.RightUpper
+public import ProofAtlas.FPP.Rounding
+public import ProofAtlas.FPP.Row
+public import ProofAtlas.FPP.RowTail
+public import ProofAtlas.FPP.Scales
+public import ProofAtlas.FPP.Scaling
+public import ProofAtlas.FPP.Search
+public import ProofAtlas.FPP.Sector
+public import ProofAtlas.FPP.SelectLimit
+public import ProofAtlas.FPP.SelectRow
+public import ProofAtlas.FPP.Selection
+public import ProofAtlas.FPP.Shape
+public import ProofAtlas.FPP.ShapeInclusions
+public import ProofAtlas.FPP.ShapeScaling
+public import ProofAtlas.FPP.SharpDimension
+public import ProofAtlas.FPP.Sharpness
+public import ProofAtlas.FPP.SlotOrder
+public import ProofAtlas.FPP.Sparse
+public import ProofAtlas.FPP.SprinkleLaw
+public import ProofAtlas.FPP.Sprinkling
+public import ProofAtlas.FPP.Square
+public import ProofAtlas.FPP.SquareSupport
+public import ProofAtlas.FPP.StageApprox
+public import ProofAtlas.FPP.StageAvoidance
+public import ProofAtlas.FPP.StageCuts
+public import ProofAtlas.FPP.StageGap
+public import ProofAtlas.FPP.StageLimit
+public import ProofAtlas.FPP.StageMeasure
+public import ProofAtlas.FPP.StagePolygon
+public import ProofAtlas.FPP.StageProfile
+public import ProofAtlas.FPP.StageRows
+public import ProofAtlas.FPP.StageSearch
+public import ProofAtlas.FPP.StageSupply
+public import ProofAtlas.FPP.StageTV
+public import ProofAtlas.FPP.Stages
+public import ProofAtlas.FPP.Statement
+public import ProofAtlas.FPP.StrictThreshold
+public import ProofAtlas.FPP.Strip
+public import ProofAtlas.FPP.StripCuts
+public import ProofAtlas.FPP.Subcritical
+public import ProofAtlas.FPP.Support
+public import ProofAtlas.FPP.Symmetry
+public import ProofAtlas.FPP.Tables
+public import ProofAtlas.FPP.ThresholdAxis
+public import ProofAtlas.FPP.ThresholdLip
+public import ProofAtlas.FPP.Thresholds
+public import ProofAtlas.FPP.Tilt
+public import ProofAtlas.FPP.TimeConstant
+public import ProofAtlas.FPP.TinyCertificate
+public import ProofAtlas.FPP.TopLaw
+public import ProofAtlas.FPP.TruncatedFit
+public import ProofAtlas.FPP.Tube
+public import ProofAtlas.FPP.TubeLimit
+public import ProofAtlas.FPP.TwoPoint
+public import ProofAtlas.FPP.Uniform
+public import ProofAtlas.FPP.Upper
+public import ProofAtlas.FPP.UpperRat

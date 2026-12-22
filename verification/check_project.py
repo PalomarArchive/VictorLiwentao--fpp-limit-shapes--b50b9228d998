@@ -13,9 +13,9 @@ for pkg in manifest["packages"]:
         raise SystemExit(f"Tracked files do not match the pinned revision of {pkg['name']}")
 print(f"Checked {len(manifest['packages'])} pinned dependencies")
 
-modules = {"import " + ".".join(p.relative_to(root).with_suffix("").parts)
+modules = {"public import " + ".".join(p.relative_to(root).with_suffix("").parts)
            for p in (root / "ProofAtlas").rglob("*.lean")}
-if modules != set((root / "ProofAtlas.lean").read_text().splitlines()):
+if modules != set((root / "ProofAtlas.lean").read_text().splitlines()) - {"module", ""}:
     raise SystemExit("The aggregate entry point and project modules differ")
 config = json.loads((root / "comparator.json").read_text())
 audits = [line.split()[-1] for line in (root / "verification/Audit.lean").read_text().splitlines()

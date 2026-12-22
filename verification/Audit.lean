@@ -1,66 +1,40 @@
+module
 import Solution
-import Lean.Util.CollectAxioms
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Elab.Command
 
-#print axioms ProofAtlas.Checkpoints.radialMinimum
-#print axioms ProofAtlas.Checkpoints.weakCompactness
-#print axioms ProofAtlas.Checkpoints.passageMoment
-#print axioms ProofAtlas.Checkpoints.upperTable
-#print axioms ProofAtlas.Checkpoints.directional
-#print axioms ProofAtlas.Checkpoints.lowerCertificate
-#print axioms ProofAtlas.Checkpoints.interiorCertificate
-#print axioms ProofAtlas.Checkpoints.subcritical
-#print axioms ProofAtlas.Checkpoints.uniformGap
-#print axioms ProofAtlas.Checkpoints.firstPassage
-#print axioms ProofAtlas.Checkpoints.optimalMoment
-#print axioms ProofAtlas.Checkpoints.sparseFamily
-#print axioms ProofAtlas.Checkpoints.rationalTest
-#print axioms ProofAtlas.Checkpoints.convergence
-#print axioms ProofAtlas.Checkpoints.phaseThreshold
-#print axioms ProofAtlas.Checkpoints.uniqueLimitShape
-#print axioms ProofAtlas.Checkpoints.polarDistance
-#print axioms ProofAtlas.Checkpoints.finiteBox
-#print axioms ProofAtlas.Checkpoints.modulus
-#print axioms ProofAtlas.Checkpoints.finiteLawContinuity
-#print axioms ProofAtlas.Checkpoints.upperDimension
-#print axioms ProofAtlas.Checkpoints.mirandaBox
-#print axioms ProofAtlas.Checkpoints.diamondContact
-#print axioms ProofAtlas.Checkpoints.nearAxis
-#print axioms ProofAtlas.Checkpoints.commonBox
-#print axioms ProofAtlas.Checkpoints.sharpDimension
-#print axioms ProofAtlas.Checkpoints.simultaneousRadii
-#print axioms ProofAtlas.Checkpoints.rectangleExcluded
-#print axioms ProofAtlas.Checkpoints.finiteSeparation
-#print axioms ProofAtlas.Checkpoints.rationalGaugeBox
-#print axioms ProofAtlas.Checkpoints.radiusDimension
-#print axioms ProofAtlas.Checkpoints.rationalRadiusBox
-#print axioms ProofAtlas.Checkpoints.smoothAgreement
-#print axioms ProofAtlas.Checkpoints.smoothPolynomials
-#print axioms ProofAtlas.Checkpoints.radialSigns
-#print axioms ProofAtlas.Checkpoints.finiteAgreement
-#print axioms ProofAtlas.Checkpoints.infiniteSupport
-#print axioms ProofAtlas.Checkpoints.threeGauges
-#print axioms ProofAtlas.Checkpoints.levelOne
-#print axioms ProofAtlas.Checkpoints.extendedMoment
-#print axioms ProofAtlas.Checkpoints.recovery
-#print axioms ProofAtlas.Checkpoints.polarEstimate
-#print axioms ProofAtlas.Checkpoints.finiteDensity
-#print axioms ProofAtlas.Checkpoints.almostSureAgreement
-#print axioms ProofAtlas.Checkpoints.rationalMasses
+#print axioms FirstPassageShapes.limitShape_existsUnique
+#print axioms FirstPassageShapes.radial_criterion
+#print axioms FirstPassageShapes.optimal_moment
+#print axioms FirstPassageShapes.tests_sparse
+#print axioms FirstPassageShapes.radial_dimension
+#print axioms FirstPassageShapes.radial_box
+#print axioms FirstPassageShapes.infinite_interpolation
+#print axioms FirstPassageShapes.infinite_support
 
--- Check all declarations by defining module, including private auxiliaries.
+-- Check every declaration of the project, including private ones, and everything it uses down
+-- to Lean core. The modules are loaded afresh because an import hides private declarations.
 open Lean in
 run_cmd do
-  let env ← getEnv
+  let env ← importModules #[{module := `Solution}] {}
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
-  let modules := env.header.moduleNames
-  let mut count : Nat := 0
-  for (name, _) in env.constants do
-    let some idx := env.getModuleIdxFor? name | continue
-    let mod := modules[idx.toNat]!
-    if (`ProofAtlas).isPrefixOf mod || mod == `Solution || mod == `Challenge then
-      count := count + 1
-      for ax in ← collectAxioms name do
-        unless allowed.contains ax do
-          throwError "{name} in {mod} depends on unexpected axiom {ax}"
-  if count == 0 then throwError "Empty project audit"
-  logInfo m!"Checked {count} project declarations"
+  let mut todo : Array Name := #[]
+  for modName in env.header.moduleNames, data in env.header.moduleData do
+    if modName == `Solution || (`ProofAtlas).isPrefixOf modName then
+      todo := todo ++ data.constNames
+  let checked := todo.size
+  unless checked > 0 do throwError "No proof declarations found"
+  let mut seen : Std.HashSet Name := {}
+  while !todo.isEmpty do
+    let name := todo.back!
+    todo := todo.pop
+    if seen.contains name then continue
+    seen := seen.insert name
+    let some info := env.find? name | throwError "Missing declaration {name}"
+    if let .axiomInfo _ := info then
+      unless allowed.contains name do throwError "Unexpected axiom {name}"
+    todo := todo ++ info.type.getUsedConstants
+    if let some value := info.value? (allowOpaque := true) then
+      todo := todo ++ value.getUsedConstants
+    if let .inductInfo ind := info then todo := todo ++ ind.ctors.toArray
+  logInfo m!"Checked axiom dependencies of {checked} declarations"

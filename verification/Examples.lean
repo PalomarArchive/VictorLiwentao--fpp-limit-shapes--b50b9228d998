@@ -1,6 +1,8 @@
-import ProofAtlas.FPP.MassTable
-import ProofAtlas.FPP.InfiniteSupport
-import ProofAtlas.FPP.Computed
+module
+
+public meta import ProofAtlas.FPP.MassTable
+public meta import ProofAtlas.FPP.InfiniteSupport
+public meta import ProofAtlas.FPP.Computed
 
 /-!
 # Finite checks for problem 326
