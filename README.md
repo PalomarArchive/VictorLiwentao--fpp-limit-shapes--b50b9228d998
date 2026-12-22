@@ -46,6 +46,6 @@ sh build.sh
 
 The PDF build uses [Debian 13 and TeX Live](https://github.com/VictorLiwentao/math/blob/main/.github/workflows/research-release.yml) with a fixed timestamp. The title page gives the manuscript date.
 
-The [original repository](https://github.com/VictorLiwentao/first-passage-shapes/tree/912139b0eec60475cbcad86ec3563b0e3517da30) contains the same version 2 paper. The [Lean development](https://github.com/VictorLiwentao/proofatlas-research-notes/tree/4d6b603af1311d59b90d7179bacdc96087a5352c/lean/ProofAtlas/FPP) used OpenAI Codex. Please cite the paper and include the commit when referring to the formalization.
+The [original repository](https://github.com/VictorLiwentao/fpp-limit-shapes/tree/912139b0eec60475cbcad86ec3563b0e3517da30) contains the same version 2 paper. The [Lean development](https://github.com/VictorLiwentao/proofatlas-research-notes/tree/4d6b603af1311d59b90d7179bacdc96087a5352c/lean/ProofAtlas/FPP) used OpenAI Codex. Please cite the paper and include the commit when referring to the formalization.
 
 [More manuscripts by Wentao Li](https://github.com/VictorLiwentao/math/blob/main/docs/manuscripts.md#expositions-and-research-notes)
