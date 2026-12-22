@@ -2,11 +2,13 @@
 
 **Wentao Li and ChatGPT (OpenAI)** · Research draft · Version 2 · December 11, 2026
 
-[Read the paper (18 pages)](fpp-shapes.pdf) · [LaTeX](fpp-shapes.tex) · [Proof and verification notes](verification.md) · [BibTeX](citation.bib)
+[Paper (18 pages)](fpp-shapes.pdf) · [Main theorem in Lean](ProofAtlas/FPP/Occurrence.lean#L37) · [Paper-to-Lean guide](docs/326.md) · [LaTeX](fpp-shapes.tex) · [BibTeX](citation.bib)
 
 Give every edge of the square lattice an independent travel time drawn from the same distribution. As the reachable region grows, its rescaled boundary approaches a deterministic shape. [Auffinger, Damron and Hanson, question (2.12)](https://arxiv.org/pdf/1511.03262v2#page=21) ask which shapes can occur.
 
-The draft proposes a necessary and sufficient condition for the planar problem. Each test uses finitely many reciprocal radii. The coefficients can be generated before the proposed shape is known. The condition is that the sequence of test values stays bounded.
+**The radial criterion.** A compact convex set $K$ occurs as an almost sure limit shape exactly when the origin lies in its interior and its radial test values stay bounded. Each test uses finitely many reciprocal radii. Its coefficients can be generated before $K$ is known.
+
+The edge times are nonnegative. The mass at zero must be below the bond percolation threshold, and the minimum of four independent samples must have finite second moment. The criterion uses infinitely many tests. Whether a square occurs remains a separate question.
 
 ## Reading the paper
 
@@ -17,25 +19,33 @@ The draft proposes a necessary and sufficient condition for the planar problem. 
 | Can one prescribe measurements along infinitely many directions? | [Section 7](fpp-shapes.pdf#page=12) constructs intervals along a sequence of directions and solves for all the measurements simultaneously. |
 | Can finite observations tell whether the shape requires infinitely many edge times? | [Corollary 8.1](fpp-shapes.pdf#page=14) gives two shapes that agree on any preassigned finite list of directions but differ in whether a finite law can realize them. |
 
-The characterization uses infinitely many tests. It leaves open the separate question of whether a square occurs. The general proofs are written arguments. The Python checks cover finite calculations, and this version has no Lean formalization.
+## Follow the Lean proof
 
-## Reproduce the checks
+- [Generate the tests](ProofAtlas/FPP/Generator.lean#L26) from the level alone and [compare them with the analytic criterion](ProofAtlas/FPP/Generator.lean#L96).
+- [Recover a realizing law](docs/selection.md) and [pass from directional limits to the random growth region](docs/almostsure.md).
+- Trace the arguments for [finite-dimensional interpolation](docs/finite-dimension.md), [countable interpolation](docs/interpolation.md) and [a shape requiring infinite support](docs/infinite-support.md).
 
-From this folder, run the following with Python 3.10 or newer. No third-party Python packages are required.
+Run from this repository’s root with [elan](https://github.com/leanprover/elan), Git and Python 3. The full verification uses Linux with bubblewrap enabled.
 
-~~~sh
-python3 -B verify.py
-~~~
+```sh
+lake exe cache get
+lake build
+./verification/verify.sh
+```
 
-The script runs [the radial tests](check.py) and [the geometric calculations](geometry.py) and compares their output with [the recorded run](check.txt). The [coefficient generator](radial.py) includes a complete first-level example.
+The [verification guide](docs/verification.md) covers the 198 proof modules, 45 comparison targets and kernel replay. The [statement map](formalization.yaml) links the paper to named declarations.
 
-To rebuild the PDF, use the [Debian 13 TeX environment](https://github.com/VictorLiwentao/math/blob/main/.github/workflows/research-release.yml) and run
+## Reproduce the paper
 
-~~~sh
+The [finite calculations](verification.md) use Python 3.10 or newer with the standard library. The [coefficient generator](radial.py) includes a complete first-level example. The script runs the [radial checks](check.py) and [geometric calculations](geometry.py) and compares their output with the [recorded run](check.txt).
+
+```sh
+./verification/check_sources.sh
 sh build.sh
-sha256sum -c SHA256SUMS
-~~~
+```
 
-The build uses the archive’s fixed timestamp for reproducibility. The title page gives the manuscript date.
+The PDF build uses [Debian 13 and TeX Live](https://github.com/VictorLiwentao/math/blob/main/.github/workflows/research-release.yml) with a fixed timestamp. The title page gives the manuscript date.
+
+The [original repository](https://github.com/VictorLiwentao/first-passage-shapes/tree/912139b0eec60475cbcad86ec3563b0e3517da30) contains the same version 2 paper. The [Lean development](https://github.com/VictorLiwentao/proofatlas-research-notes/tree/4d6b603af1311d59b90d7179bacdc96087a5352c/lean/ProofAtlas/FPP) used OpenAI Codex. Please cite the paper and include the commit when referring to the formalization.
 
 [More manuscripts by Wentao Li](https://github.com/VictorLiwentao/math/blob/main/docs/manuscripts.md#expositions-and-research-notes)
